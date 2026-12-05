@@ -25,6 +25,7 @@ $routes = [
         'controller' => 'TaskController',
         'method' => 'index'
     ],
+    '/tasks/show' => ['controller' => 'TaskController', 'method' => 'show'],
 
     '/tasks/create' => [
         'controller' => 'TaskController',

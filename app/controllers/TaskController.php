@@ -167,4 +167,25 @@ class TaskController
         header('Location: /mvc/Flight-MVC/public/tasks');
         exit;
     }
+    public function show()
+{
+    $this->checkAuth();
+
+    $id = $_GET['id'] ?? null;
+
+    if (!$id) {
+        header('Location: /mvc/Flight-MVC/public/tasks');
+        exit;
+    }
+
+    $task = $this->taskModel->findById($id, $_SESSION['user_id']);
+
+    if (!$task) {
+        http_response_code(404);
+        echo "Tâche introuvable.";
+        exit;
+    }
+
+    require_once __DIR__ . '/../views/tasks/show.php';
+}
 }
