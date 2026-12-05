@@ -51,4 +51,22 @@ class User
 
         return $stmt->fetch();
     }
+    // Modifier les informations d'un utilisateur
+public function update($id, $nom, $prenom, $email)
+{
+    $sql = "UPDATE {$this->table}
+            SET nom = :nom,
+                prenom = :prenom,
+                email = :email
+            WHERE id = :id";
+
+    $stmt = $this->conn->prepare($sql);
+
+    return $stmt->execute([
+        ':nom' => $nom,
+        ':prenom' => $prenom,
+        ':email' => $email,
+        ':id' => $id
+    ]);
+}
 }
