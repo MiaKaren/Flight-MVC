@@ -5,6 +5,7 @@ $routes = [
         'controller' => 'DashboardController',
         'method' => 'index'
     ],
+    
 
     '/login' => [
         'controller' => 'AuthController',
@@ -56,5 +57,5 @@ $routes = [
     '/profile' => [
         'controller' => 'ProfileController',
         'method' => 'index'
-    ]
+    ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update']
 ];
