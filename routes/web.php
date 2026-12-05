@@ -51,6 +51,7 @@ $routes = [
         'controller' => 'TaskController',
         'method' => 'delete'
     ],
+    '/tasks/trash' => ['controller' => 'TaskController', 'method' => 'trash'],
 
     '/profile' => [
         'controller' => 'ProfileController',

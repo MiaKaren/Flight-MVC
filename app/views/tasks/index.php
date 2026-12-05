@@ -103,9 +103,7 @@
 
     </section>
 
-    <a href="/mvc/Flight-MVC/public/tasks/trash">
-        Voir la corbeille
-    </a>
+   <a href="/mvc/Flight-MVC/public/tasks/trash">Corbeille</a>
 
 </div>
 
