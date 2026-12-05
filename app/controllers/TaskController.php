@@ -188,4 +188,12 @@ class TaskController
 
     require_once __DIR__ . '/../views/tasks/show.php';
 }
+public function trash()
+{
+    $this->checkAuth();
+
+    $tasks = $this->taskModel->getTrash($_SESSION['user_id']);
+
+    require_once __DIR__ . '/../views/tasks/trash.php';
+}
 }
