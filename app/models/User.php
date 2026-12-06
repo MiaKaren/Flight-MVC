@@ -41,7 +41,17 @@ public function updatePassword($userId, $password)
         ':id' => $userId
     ]);
 }
+// Vérifier le mot de passe actuel d'un utilisateur
+public function verifyPassword($userId, $password)
+{
+    $user = $this->findById($userId);
 
+    if (!$user) {
+        return false;
+    }
+
+    return password_verify($password, $user['password']);
+}
     // Rechercher un utilisateur par son email
     public function findByEmail($email)
     {
