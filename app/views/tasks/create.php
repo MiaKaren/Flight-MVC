@@ -35,22 +35,22 @@
         </div>
 
         <div class="form-group">
-            <label for="priorite">Priorité</label>
-            <select name="priorite" id="priorite">
-                <option value="basse">Basse</option>
-                <option value="normale" selected>Normale</option>
-                <option value="haute">Haute</option>
-            </select>
-        </div>
+    <label for="priorite">Priorité</label>
+    <select name="priorite" id="priorite">
+        <option value="basse">Basse</option>
+        <option value="moyenne" selected>Moyenne</option>
+        <option value="haute">Haute</option>
+    </select>
+</div>
 
         <div class="form-group">
-            <label for="statut">Statut</label>
-            <select name="statut" id="statut">
-                <option value="en_attente">En attente</option>
-                <option value="en_cours">En cours</option>
-                <option value="terminee">Terminée</option>
-            </select>
-        </div>
+    <label for="statut">Statut</label>
+    <select name="statut" id="statut">
+        <option value="en attente">En attente</option>
+        <option value="en cours">En cours</option>
+        <option value="terminée">Terminée</option>
+    </select>
+</div>
 
         <div class="form-group">
             <label for="date_limite">Date limite</label>
