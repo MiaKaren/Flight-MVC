@@ -11,6 +11,9 @@ $routes = [
         'controller' => 'AuthController',
         'method' => 'login'
     ],
+    '/forgot-password' => ['controller' => 'AuthController', 'method' => 'forgotPassword'],
+'/reset-password' => ['controller' => 'AuthController', 'method' => 'resetPassword'],
+'/send-reset-link' => ['controller' => 'AuthController', 'method' => 'sendResetLink'],
 
     '/register' => [
         'controller' => 'AuthController',
@@ -57,5 +60,6 @@ $routes = [
     '/profile' => [
         'controller' => 'ProfileController',
         'method' => 'index'
-    ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update']
+    ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update'],
+    
 ];

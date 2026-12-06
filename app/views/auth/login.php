@@ -43,6 +43,12 @@
                 Se connecter
             </button>
 
+            <p class="auth-link">
+    <a href="/mvc/Flight-MVC/public/forgot-password">
+        Mot de passe oublié ?
+    </a>
+</p>
+
         </form>
 
         <p class="auth-link">

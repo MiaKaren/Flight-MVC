@@ -29,6 +29,18 @@ class User
             ':password' => password_hash($password, PASSWORD_DEFAULT)
         ]);
     }
+    // Modifier le mot de passe d'un utilisateur
+public function updatePassword($userId, $password)
+{
+    $sql = "UPDATE users SET password = :password WHERE id = :id";
+
+    $stmt = $this->conn->prepare($sql);
+
+    return $stmt->execute([
+        ':password' => password_hash($password, PASSWORD_DEFAULT),
+        ':id' => $userId
+    ]);
+}
 
     // Rechercher un utilisateur par son email
     public function findByEmail($email)
