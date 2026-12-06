@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../models/Task.php';
 require_once __DIR__ . '/../models/TaskHistory.php';
 require_once __DIR__ . '/../models/Category.php';
+require_once __DIR__ . '/../securite/Auth.php';
 
 class TaskController
 {
@@ -16,15 +17,23 @@ class TaskController
     }
 
     // Afficher les tâches
-    public function index()
-    {
-        $this->checkAuth();
+    // Afficher les tâches
+public function index()
+{
+    $this->checkAuth();
 
-        $taskModel = new Task();
+    $taskModel = new Task();
+
+    if (Auth::isAdmin()) {
+        // L'administrateur voit toutes les tâches
+        $tasks = $taskModel->getAll();
+    } else {
+        // L'utilisateur voit uniquement ses tâches
         $tasks = $taskModel->getAllByUser($_SESSION['user_id']);
-
-        require __DIR__ . '/../views/tasks/index.php';
     }
+
+    require __DIR__ . '/../views/tasks/index.php';
+}
 
     // Afficher le formulaire d'ajout
     public function create()
@@ -171,14 +180,15 @@ class TaskController
 {
     $this->checkAuth();
 
-    $id = $_GET['id'] ?? null;
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
     if (!$id) {
         header('Location: /mvc/Flight-MVC/public/tasks');
         exit;
     }
 
-    $task = $this->taskModel->findById($id, $_SESSION['user_id']);
+    $taskModel = new Task();
+    $task = $taskModel->findById($id, $_SESSION['user_id']);
 
     if (!$task) {
         http_response_code(404);
@@ -186,14 +196,15 @@ class TaskController
         exit;
     }
 
-    require_once __DIR__ . '/../views/tasks/show.php';
+    require __DIR__ . '/../views/tasks/show.php';
 }
 public function trash()
 {
     $this->checkAuth();
 
-    $tasks = $this->taskModel->getTrash($_SESSION['user_id']);
+    $taskModel = new Task();
+    $tasks = $taskModel->getTrash($_SESSION['user_id']);
 
-    require_once __DIR__ . '/../views/tasks/trash.php';
+    require __DIR__ . '/../views/tasks/trash.php';
 }
 }

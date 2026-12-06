@@ -19,6 +19,15 @@ $routes = [
         'controller' => 'AuthController',
         'method' => 'register'
     ],
+    '/administration' => [
+    'controller' => 'AdministrationController',
+    'method' => 'index'
+],
+
+'/administration/changer-role' => [
+    'controller' => 'AdministrationController',
+    'method' => 'changerRole'
+],
 
     '/logout' => [
         'controller' => 'AuthController',

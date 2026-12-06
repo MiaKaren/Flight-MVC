@@ -26,6 +26,18 @@ class Task
 
         return $stmt->fetchAll();
     }
+    // Récupérer toutes les tâches (administrateur)
+public function getAll()
+{
+    $sql = "SELECT * FROM {$this->table}
+            WHERE deleted_at IS NULL
+            ORDER BY created_at DESC";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+}
 
     // Ajouter une tâche
     public function create($data)
