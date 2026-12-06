@@ -44,8 +44,14 @@ class AuthController
                 $error = "Tous les champs sont obligatoires.";
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = "Adresse email invalide.";
-            } elseif (strlen($password) < 8) {
-                $error = "Le mot de passe doit contenir au moins 8 caractères.";
+            } elseif (
+    strlen($password) < 8 ||
+    !preg_match('/[A-Z]/', $password) ||
+    !preg_match('/[a-z]/', $password) ||
+    !preg_match('/[0-9]/', $password) ||
+    !preg_match('/[^A-Za-z0-9]/', $password)
+) {
+    $error = "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
             } else {
                 $userModel = new User();
 

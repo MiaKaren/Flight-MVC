@@ -34,8 +34,8 @@
 
             <div class="form-group">
                 <label for="email">Adresse email</label>
-                <input type="email" id="email" name="email" required>
-            </div>
+<input type="email" id="email" name="email"
+       autocomplete="email" required>            </div>
 
             <div class="form-group">
                 <label for="password">Mot de passe</label>

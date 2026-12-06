@@ -24,12 +24,19 @@
 
             <div class="form-group">
                 <label for="email">Adresse email</label>
-                <input type="email" id="email" name="email" required>
-            </div>
+             <input type="email"
+       id="email"
+       name="email"
+       autocomplete="username"
+       required>
 
             <div class="form-group">
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" required>
+               <input type="password"
+       id="password"
+       name="password"
+       autocomplete="current-password"
+       required>
             </div>
 
             <button type="submit" class="btn-primary">

@@ -2,10 +2,10 @@
 
 class Database
 {
-    private $host = "localhost";
+    private $host = "127.0.0.1";
     private $dbname = "biblio";
-    private $username = "root";
-    private $password = "";
+    private $username = "biblio_user";
+    private $password = "BiblioLocal_2026!";
 
     public function connect()
     {
