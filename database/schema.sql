@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS flight_mvc
+CREATE DATABASE IF NOT EXISTS biblio
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
-USE flight_mvc;
+USE biblio;
 
 -- Table des utilisateurs
 CREATE TABLE IF NOT EXISTS users (
