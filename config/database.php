@@ -3,7 +3,7 @@
 class Database
 {
     private $host = "localhost";
-    private $dbname = "flight_mvc";
+    private $dbname = "biblio";
     private $username = "root";
     private $password = "";
 
