@@ -15,18 +15,18 @@ class DashboardController
 
         $tasks = $taskModel->getAllByUser($_SESSION['user_id']);
 
-        $totalTasks = count($tasks);
-        $completedTasks = 0;
-        $pendingTasks = 0;
-        $inProgressTasks = 0;
+        $total = count($tasks);
+        $completed = 0;
+        $pending = 0;
+        $inProgress = 0;
 
         foreach ($tasks as $task) {
-            if ($task['statut'] === 'terminee') {
-                $completedTasks++;
-            } elseif ($task['statut'] === 'en_cours') {
-                $inProgressTasks++;
-            } else {
-                $pendingTasks++;
+            if ($task['statut'] === 'terminée') {
+                $completed++;
+            } elseif ($task['statut'] === 'en cours') {
+                $inProgress++;
+            } elseif ($task['statut'] === 'en attente') {
+                $pending++;
             }
         }
 
