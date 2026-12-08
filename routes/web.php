@@ -74,6 +74,17 @@ $routes = [
         'controller' => 'TaskController',
         'method' => 'delete'
     ],
+
+    '/tasks/restore' => [
+        'controller' => 'TaskController',
+        'method' => 'restore'
+    ],
+    
+    '/tasks/force-delete' => [
+        'controller' => 'TaskController',
+        'method' => 'forceDelete'
+    ],
+
     '/tasks/trash' => ['controller' => 'TaskController', 'method' => 'trash'],
 
     '/profile' => [
