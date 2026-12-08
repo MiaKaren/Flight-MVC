@@ -29,6 +29,12 @@ class ProductController
         $page = $result['page'];
         $pages = $result['pages'];
 
+        // Récupérer les tailles et couleurs disponibles de chaque vêtement
+        foreach ($items as &$product) {
+            $product['variants'] = (new Product())->getVariants($product['id']);
+        }
+        unset($product);
+
         require __DIR__ . '/../views/products/index.php';
     }
 

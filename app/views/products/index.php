@@ -22,7 +22,44 @@ require_once __DIR__ . '/../../securite/Auth.php';
     <nav>
         <a href="/mvc/Flight-MVC/public/">Accueil</a>
         <a href="/mvc/Flight-MVC/public/products">Boutique</a>
-        <a href="/mvc/Flight-MVC/public/cart">Mon panier</a>
+        <?php $variants = $product['variants'] ?? []; ?>
+
+<?php if (!empty($variants)): ?>
+    <form method="POST" action="/mvc/Flight-MVC/public/cart/add" class="add-cart-form">
+
+        <label>Choisir la taille et la couleur :</label>
+
+        <select name="variant_id" required>
+            <option value="">Sélectionner une variante</option>
+
+            <?php foreach ($variants as $variant): ?>
+                <option value="<?= (int)$variant['id'] ?>">
+                    <?= htmlspecialchars($variant['taille']) ?>
+                    -
+                    <?= htmlspecialchars($variant['couleur']) ?>
+                    (<?= (int)$variant['stock'] ?> disponible(s))
+                </option>
+            <?php endforeach; ?>
+        </select>
+
+        <label>Quantité :</label>
+
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            value="1"
+            required
+        >
+
+        <button type="submit" class="btn">
+            Ajouter au panier
+        </button>
+
+    </form>
+<?php else: ?>
+    <p class="stock">Aucune variante disponible.</p>
+<?php endif; ?>
         <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
     </nav>
 
