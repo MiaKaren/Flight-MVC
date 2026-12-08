@@ -25,7 +25,8 @@ $routesPubliques = [
     '/forgot-password',
     '/reset-password',
     '/send-reset-link',
-    '/products'
+    '/products',
+    '/products/show'
 ];
 
 // Vérifier si la route nécessite une connexion

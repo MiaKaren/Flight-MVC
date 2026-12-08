@@ -84,30 +84,7 @@ require_once __DIR__ . '/../../securite/Auth.php';
 
         <?php endif; ?>
 
-        <!-- Tri -->
-
-        <div class="catalogue-sort">
-
-            <span>Trier par :</span>
-
-            <a href="?q=<?= urlencode($q) ?>&category=<?= urlencode($category) ?>&sort=nom&dir=ASC">
-                Nom A-Z
-            </a>
-
-            <a href="?q=<?= urlencode($q) ?>&category=<?= urlencode($category) ?>&sort=nom&dir=DESC">
-                Nom Z-A
-            </a>
-
-            <a href="?q=<?= urlencode($q) ?>&category=<?= urlencode($category) ?>&sort=prix&dir=ASC">
-                Prix croissant
-            </a>
-
-            <a href="?q=<?= urlencode($q) ?>&category=<?= urlencode($category) ?>&sort=prix&dir=DESC">
-                Prix décroissant
-            </a>
-
-        </div>
-
+     
         <!-- Liste des produits -->
 
         <div class="products">
