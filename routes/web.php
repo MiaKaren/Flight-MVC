@@ -1,0 +1,156 @@
+<?php
+
+$routes = [
+    '/' => [
+        'controller' => 'DashboardController',
+        'method' => 'index'
+    ],
+    
+
+    '/login' => [
+        'controller' => 'AuthController',
+        'method' => 'login'
+    ],
+    '/forgot-password' => ['controller' => 'AuthController', 'method' => 'forgotPassword'],
+'/reset-password' => ['controller' => 'AuthController', 'method' => 'resetPassword'],
+'/send-reset-link' => ['controller' => 'AuthController', 'method' => 'sendResetLink'],
+
+    '/register' => [
+        'controller' => 'AuthController',
+        'method' => 'register'
+    ],
+    '/administration' => [
+    'controller' => 'AdministrationController',
+    'method' => 'index'
+],
+
+'/administration/changer-role' => [
+    'controller' => 'AdministrationController',
+    'method' => 'changerRole'
+],
+
+'/administration/changer-statut' => [
+    'controller' => 'AdministrationController',
+    'method' => 'changerStatut'
+],
+
+'/profile/change-password' => [
+    'controller' => 'ProfileController',
+    'method' => 'changePassword'
+],
+
+    '/logout' => [
+        'controller' => 'AuthController',
+        'method' => 'logout'
+    ],
+
+    '/tasks' => [
+        'controller' => 'TaskController',
+        'method' => 'index'
+    ],
+    '/tasks/show' => ['controller' => 'TaskController', 'method' => 'show'],
+
+    '/tasks/create' => [
+        'controller' => 'TaskController',
+        'method' => 'create'
+    ],
+
+    '/tasks/store' => [
+        'controller' => 'TaskController',
+        'method' => 'store'
+    ],
+
+    '/tasks/edit' => [
+        'controller' => 'TaskController',
+        'method' => 'edit'
+    ],
+
+    '/tasks/update' => [
+        'controller' => 'TaskController',
+        'method' => 'update'
+    ],
+
+    '/tasks/delete' => [
+        'controller' => 'TaskController',
+        'method' => 'delete'
+    ],
+    '/tasks/trash' => ['controller' => 'TaskController', 'method' => 'trash'],
+
+    '/profile' => [
+        'controller' => 'ProfileController',
+        'method' => 'index'
+    ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update'],
+    
+    // Gestion des clients
+    '/clients' => [
+        'controller' => 'ClientController',
+        'method' => 'index'
+    ],
+
+    '/clients/create' => [
+        'controller' => 'ClientController',
+        'method' => 'create'
+    ],
+
+    '/clients/edit' => [
+        'controller' => 'ClientController',
+        'method' => 'edit'
+    ],
+
+    '/clients/save' => [
+        'controller' => 'ClientController',
+        'method' => 'save'
+    ],
+
+    '/clients/delete' => [
+        'controller' => 'ClientController',
+        'method' => 'delete'
+    ],
+
+    // Gestion des produits
+    '/products' => [
+        'controller' => 'ProductController',
+        'method' => 'index'
+    ],
+
+    '/products/create' => [
+        'controller' => 'ProductController',
+        'method' => 'create'
+    ],
+
+    '/products/edit' => [
+        'controller' => 'ProductController',
+        'method' => 'edit'
+    ],
+
+    '/products/save' => [
+        'controller' => 'ProductController',
+        'method' => 'save'
+    ],
+
+    '/products/delete' => [
+        'controller' => 'ProductController',
+        'method' => 'delete'
+    ],
+
+    // Gestion des commandes
+    '/orders' => [
+        'controller' => 'OrderController',
+        'method' => 'index'
+    ],
+
+    '/orders/create' => [
+        'controller' => 'OrderController',
+        'method' => 'create'
+    ],
+
+    '/orders/store' => [
+        'controller' => 'OrderController',
+        'method' => 'store'
+    ],
+
+    '/orders/status' => [
+        'controller' => 'OrderController',
+        'method' => 'updateStatus'
+    ],
+];
