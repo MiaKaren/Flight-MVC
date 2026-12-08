@@ -87,7 +87,10 @@ class Auth
 
         if (!self::hasRole($roles)) {
             http_response_code(403);
-            die("Accès interdit : vous n'avez pas les autorisations nécessaires.");
+        
+            require __DIR__ . '/../views/errors/403.php';
+        
+            exit;
         }
     }
 
