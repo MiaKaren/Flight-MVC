@@ -17,8 +17,9 @@ if ($route === '' || $route === '/index.php') {
     $route = '/';
 }
 
-// Routes accessibles sans connexion
+// Routes accessibles aux visiteurs
 $routesPubliques = [
+    '/',
     '/login',
     '/register',
     '/forgot-password',
@@ -27,7 +28,7 @@ $routesPubliques = [
 ];
 
 // Vérifier si la route nécessite une connexion
-if (!in_array($route, $routesPubliques)) {
+if (!in_array($route, $routesPubliques, true)) {
     Auth::requireLogin();
 }
 
