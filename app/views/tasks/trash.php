@@ -13,16 +13,23 @@ $pageTitle = "Corbeille";
 <body>
 
 <div class="container">
+
     <h1>Corbeille</h1>
 
-    <a href="/mvc/Flight-MVC/public/tasks">← Retour aux tâches</a>
+    <a href="/mvc/Flight-MVC/public/tasks">
+        ← Retour aux tâches
+    </a>
 
     <?php if (empty($tasks)): ?>
+
         <p>La corbeille est vide.</p>
+
     <?php else: ?>
 
         <?php foreach ($tasks as $task): ?>
+
             <div class="task-card">
+
                 <h3><?= htmlspecialchars($task['titre']) ?></h3>
 
                 <p>
@@ -33,11 +40,47 @@ $pageTitle = "Corbeille";
                     Supprimée le :
                     <?= htmlspecialchars($task['deleted_at']) ?>
                 </p>
+
+                <form
+                    method="POST"
+                    action="/mvc/Flight-MVC/public/tasks/restore"
+                >
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="<?= (int) $task['id'] ?>"
+                    >
+
+                    <button type="submit">
+                        Restaurer
+                    </button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="/mvc/Flight-MVC/public/tasks/force-delete"
+                    onsubmit="return confirm('Supprimer définitivement cette tâche ?');"
+                >
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="<?= (int) $task['id'] ?>"
+                    >
+
+                    <button type="submit">
+                        Supprimer définitivement
+                    </button>
+                </form>
+
             </div>
+
         <?php endforeach; ?>
 
     <?php endif; ?>
+
 </div>
+
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 
 </body>
 </html>
