@@ -81,4 +81,76 @@ $routes = [
         'method' => 'index'
     ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update'],
     
+    // Gestion des clients
+    '/clients' => [
+        'controller' => 'ClientController',
+        'method' => 'index'
+    ],
+
+    '/clients/create' => [
+        'controller' => 'ClientController',
+        'method' => 'create'
+    ],
+
+    '/clients/edit' => [
+        'controller' => 'ClientController',
+        'method' => 'edit'
+    ],
+
+    '/clients/save' => [
+        'controller' => 'ClientController',
+        'method' => 'save'
+    ],
+
+    '/clients/delete' => [
+        'controller' => 'ClientController',
+        'method' => 'delete'
+    ],
+
+    // Gestion des produits
+    '/products' => [
+        'controller' => 'ProductController',
+        'method' => 'index'
+    ],
+
+    '/products/create' => [
+        'controller' => 'ProductController',
+        'method' => 'create'
+    ],
+
+    '/products/edit' => [
+        'controller' => 'ProductController',
+        'method' => 'edit'
+    ],
+
+    '/products/save' => [
+        'controller' => 'ProductController',
+        'method' => 'save'
+    ],
+
+    '/products/delete' => [
+        'controller' => 'ProductController',
+        'method' => 'delete'
+    ],
+
+    // Gestion des commandes
+    '/orders' => [
+        'controller' => 'OrderController',
+        'method' => 'index'
+    ],
+
+    '/orders/create' => [
+        'controller' => 'OrderController',
+        'method' => 'create'
+    ],
+
+    '/orders/store' => [
+        'controller' => 'OrderController',
+        'method' => 'store'
+    ],
+
+    '/orders/status' => [
+        'controller' => 'OrderController',
+        'method' => 'updateStatus'
+    ],
 ];
