@@ -15,15 +15,25 @@ class AuthController
             $userModel = new User();
             $user = $userModel->findByEmail($email);
 
-            if ($user && password_verify($password, $user['password'])) {
+            if (
+                $user &&
+                password_verify($password, $user['password']) &&
+                (int) ($user['is_active'] ?? 1) === 1
+            ) {
                 session_regenerate_id(true);
-
+            
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['user_role'] = $user['role'];
                 $_SESSION['user_name'] = $user['prenom'];
-
+            
                 header('Location: /mvc/Flight-MVC/public/');
                 exit;
+            }
+            
+            if ($user && (int) ($user['is_active'] ?? 1) === 0) {
+                $error = "Votre compte a été désactivé. Contactez un administrateur.";
+            } else {
+                $error = "Email ou mot de passe incorrect.";
             }
 
             $error = "Email ou mot de passe incorrect.";
