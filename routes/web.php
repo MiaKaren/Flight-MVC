@@ -28,6 +28,12 @@ $routes = [
     'controller' => 'AdministrationController',
     'method' => 'changerRole'
 ],
+
+'/administration/changer-statut' => [
+    'controller' => 'AdministrationController',
+    'method' => 'changerStatut'
+],
+
 '/profile/change-password' => [
     'controller' => 'ProfileController',
     'method' => 'changePassword'
