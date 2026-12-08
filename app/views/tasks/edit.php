@@ -85,5 +85,6 @@
 
 </div>
 
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>

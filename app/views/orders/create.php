@@ -89,5 +89,6 @@
     <a href="/mvc/Flight-MVC/public/orders">Retour aux commandes</a>
 </p>
 
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>

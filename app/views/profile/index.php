@@ -100,5 +100,6 @@ emailInput.addEventListener('input', checkEmailChange);
 checkEmailChange();
 </script>
 
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>

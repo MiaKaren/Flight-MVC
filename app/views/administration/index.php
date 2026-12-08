@@ -120,5 +120,6 @@ require_once __DIR__ . '/../../securite/Auth.php';
 
 <?php endif; ?>
 
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>
