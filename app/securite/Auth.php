@@ -44,7 +44,11 @@ class Auth
     // Vérifier si l'utilisateur est gestionnaire
     public static function isManager()
     {
-        return self::check() && self::role() === 'gestionnaire';
+        return self::check() && in_array(
+            self::role(),
+            ['gestionnaire', 'administrateur'],
+            true
+        );
     }
 
     // Vérifier si l'utilisateur est administrateur
