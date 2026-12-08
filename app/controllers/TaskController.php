@@ -59,8 +59,8 @@ public function index()
         $data = [
             'titre' => trim($_POST['titre'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'normale',
-            'statut' => $_POST['statut'] ?? 'en_attente',
+            'priorite' => $_POST['priorite'] ?? 'moyenne',
+            'statut' => $_POST['statut'] ?? 'en attente',
             'date_limite' => $_POST['date_limite'] ?? null,
             'user_id' => $_SESSION['user_id'],
             'category_id' => $_POST['category_id'] ?? null
@@ -124,8 +124,8 @@ public function index()
         $data = [
             'titre' => trim($_POST['titre'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'normale',
-            'statut' => $_POST['statut'] ?? 'en_attente',
+            'priorite' => $_POST['priorite'] ?? 'moyenne',
+            'statut' => $_POST['statut'] ?? 'en attente',
             'date_limite' => $_POST['date_limite'] ?? null,
             'category_id' => $_POST['category_id'] ?? null
         ];
