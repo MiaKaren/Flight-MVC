@@ -37,6 +37,29 @@ class ProductController
 
         require __DIR__ . '/../views/products/index.php';
     }
+    // Afficher la fiche détaillée d'un vêtement
+    public function show()
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id) {
+            http_response_code(404);
+            exit('Produit introuvable.');
+        }
+
+        $productModel = new Product();
+
+        $product = $productModel->find($id);
+
+        if (!$product) {
+            http_response_code(404);
+            exit('Produit introuvable.');
+        }
+
+        $variants = $productModel->getVariants($id);
+
+        require __DIR__ . '/../views/products/show.php';
+    }
 
     // Formulaire d'ajout
     public function create()

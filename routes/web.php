@@ -123,6 +123,10 @@ $routes = [
         'controller' => 'ProductController',
         'method' => 'index'
     ],
+    '/products/show' => [
+    'controller' => 'ProductController',
+    'method' => 'show'
+],
 
     '/products/create' => [
         'controller' => 'ProductController',
