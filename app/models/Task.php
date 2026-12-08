@@ -135,4 +135,37 @@ public function getAll()
 
         return $stmt->fetchAll();
     }
+
+    // Restaurer une tâche depuis la corbeille
+    public function restore($id, $userId)
+    {
+        $sql = "UPDATE {$this->table}
+                SET deleted_at = NULL
+                WHERE id = :id
+                AND user_id = :user_id
+                AND deleted_at IS NOT NULL";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $userId
+        ]);
+    }
+
+    // Supprimer définitivement une tâche
+    public function forceDelete($id, $userId)
+    {
+        $sql = "DELETE FROM {$this->table}
+                WHERE id = :id
+                AND user_id = :user_id
+                AND deleted_at IS NOT NULL";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $userId
+        ]);
+    }
 }
