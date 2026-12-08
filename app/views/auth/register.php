@@ -12,8 +12,7 @@
     <div class="auth-card">
 
         <h1>Créer un compte</h1>
-        <p>Rejoignez Flight MVC pour organiser vos tâches.</p>
-
+<p>Créez votre compte pour découvrir notre collection et suivre vos commandes.</p>
         <?php if (!empty($error)): ?>
             <div class="alert error">
                 <?= htmlspecialchars($error) ?>

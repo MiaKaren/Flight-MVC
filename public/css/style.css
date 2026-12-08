@@ -244,6 +244,125 @@ select {
     text-decoration: underline;
 }
 
+/* =========================================
+   CONNEXION ET INSCRIPTION
+========================================= */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+    background: #f8f8f8;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.auth-card h1 {
+    margin: 0 0 10px;
+    color: #292929;
+    font-size: 28px;
+    text-align: center;
+}
+
+.auth-card > p {
+    margin-bottom: 28px;
+    color: #777;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.auth-card .form-group {
+    margin-bottom: 20px;
+}
+
+.auth-card .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+}
+
+.auth-card .form-group input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 15px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.auth-card .form-group input:focus {
+    border-color: #8b5e3c;
+}
+
+.auth-card .btn-primary {
+    width: 100%;
+    padding: 14px;
+    margin-top: 5px;
+    background: #292929;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.auth-card .btn-primary:hover {
+    background: #8b5e3c;
+}
+
+.auth-card .auth-link {
+    margin: 20px 0 0;
+    color: #666;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-card .auth-link a {
+    color: #8b5e3c;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-card .auth-link a:hover {
+    text-decoration: underline;
+}
+
+.auth-card .alert {
+    margin-bottom: 20px;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.auth-card .alert.error {
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 22px;
+    }
+
+    .auth-card h1 {
+        font-size: 24px;
+    }
+}
 
 /* =========================================
    ACTIONS PRODUITS

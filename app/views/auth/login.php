@@ -29,6 +29,7 @@
        name="email"
        autocomplete="username"
        required>
+       </div>
 
             <div class="form-group">
                 <label for="password">Mot de passe</label>
