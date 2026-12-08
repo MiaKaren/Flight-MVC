@@ -13,6 +13,13 @@ require_once __DIR__ . '/../../securite/Auth.php';
 <h1>Gestion des comptes utilisateurs</h1>
 
 <nav>
+    <?php if (isset($_GET['success'])): ?>
+        <p role="status"><?= htmlspecialchars($_GET['success']) ?></p>
+    <?php endif; ?>
+        
+    <?php if (isset($_GET['error'])): ?>
+        <p role="alert"><?= htmlspecialchars($_GET['error']) ?></p>
+    <?php endif; ?>
     <a href="/mvc/Flight-MVC/public/">Tableau de bord</a> |
     <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
 </nav>
