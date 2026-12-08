@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS biblio
+CREATE DATABASE IF NOT EXISTS taches
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
-USE biblio;
+USE taches;
 
 -- Table des utilisateurs
 CREATE TABLE IF NOT EXISTS users (

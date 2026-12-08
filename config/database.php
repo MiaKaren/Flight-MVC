@@ -2,27 +2,31 @@
 
 class Database
 {
-    private $host = "127.0.0.1";
-    private $dbname = "biblio";
-    private $username = "biblio_user";
-    private $password = "BiblioLocal_2026!";
+    private $conn;
 
     public function connect()
     {
         try {
-            $pdo = new PDO(
-                "mysql:host={$this->host};dbname={$this->dbname};charset=utf8mb4",
-                $this->username,
-                $this->password
+            $databasePath = __DIR__ . '/../database/taches.sqlite';
+
+            $this->conn = new PDO('sqlite:' . $databasePath);
+
+            $this->conn->setAttribute(
+                PDO::ATTR_ERRMODE,
+                PDO::ERRMODE_EXCEPTION
             );
 
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            $this->conn->setAttribute(
+                PDO::ATTR_DEFAULT_FETCH_MODE,
+                PDO::FETCH_ASSOC
+            );
 
-            return $pdo;
+            $this->conn->exec('PRAGMA foreign_keys = ON');
+
+            return $this->conn;
 
         } catch (PDOException $e) {
-            die("Erreur de connexion : " . $e->getMessage());
+            die("Erreur de connexion à SQLite : " . $e->getMessage());
         }
     }
 }
