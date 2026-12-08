@@ -119,31 +119,52 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero TEXT NOT NULL UNIQUE,
-    client_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
-    statut TEXT NOT NULL DEFAULT 'en attente'
-        CHECK (statut IN ('en attente', 'validée', 'expédiée', 'annulée')),
+    status TEXT NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
-    date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (client_id) REFERENCES clients(id),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE
+);
+-- =====================================================
+-- VARIANTES DES PRODUITS (TAILLES ET COULEURS)
+-- ======================== =============================
+
+CREATE TABLE IF NOT EXISTS product_variants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    taille TEXT NOT NULL,
+    couleur TEXT NOT NULL,
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+        ON DELETE CASCADE,
+    UNIQUE(product_id, taille, couleur)
 );
 
 -- =====================================================
 -- LIGNES DE COMMANDES
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS order_items (
+CREATE TABLE IF NOT EXISTS order_lines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
-    quantite INTEGER NOT NULL CHECK (quantite > 0),
-    prix_unitaire REAL NOT NULL CHECK (prix_unitaire >= 0),
+    variant_id INTEGER NOT NULL,
+    product_name TEXT NOT NULL,
+    size TEXT NOT NULL,
+    color TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price REAL NOT NULL CHECK (unit_price >= 0),
+
     FOREIGN KEY (order_id) REFERENCES orders(id)
         ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id)
-);
 
+    FOREIGN KEY (product_id) REFERENCES products(id),
+
+    FOREIGN KEY (variant_id) REFERENCES product_variants(id)
+);
 -- =====================================================
 -- INDEX POUR AMÉLIORER LES RECHERCHES
 -- =====================================================
@@ -170,14 +191,20 @@ CREATE INDEX IF NOT EXISTS idx_products_nom
     ON products(nom);
 
 CREATE INDEX IF NOT EXISTS idx_orders_user_date
-    ON orders(user_id, date_commande);
+    ON orders(user_id, created_at);
 
-CREATE INDEX IF NOT EXISTS idx_orders_statut
-    ON orders(statut);
+CREATE INDEX IF NOT EXISTS idx_orders_status
+    ON orders(status);
 
+CREATE INDEX IF NOT EXISTS idx_order_lines_order
+    ON order_lines(order_id);
+
+CREATE INDEX IF NOT EXISTS idx_variants_product
+    ON product_variants(product_id);
 -- =====================================================
 -- MISE À JOUR AUTOMATIQUE DE updated_at
 -- =====================================================
+
 
 CREATE TRIGGER IF NOT EXISTS trg_tasks_updated_at
 AFTER UPDATE ON tasks
