@@ -1,62 +1,190 @@
-CREATE DATABASE IF NOT EXISTS taches
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+-- =====================================================
+-- SCHÉMA SQLITE - FLIGHT-MVC
+-- =====================================================
 
-USE taches;
+PRAGMA foreign_keys = ON;
 
--- Table des utilisateurs
+-- =====================================================
+-- UTILISATEURS
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(100) NOT NULL,
-    prenom VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    role ENUM('user', 'admin') DEFAULT 'user'
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL CHECK (length(nom) <= 100),
+    prenom TEXT NOT NULL CHECK (length(prenom) <= 100),
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (length(email) <= 150),
+    password TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'utilisateur'
+        CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    is_active INTEGER NOT NULL DEFAULT 1
+        CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Table des catégories
+-- =====================================================
+-- CATÉGORIES
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS categories (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(100) NOT NULL,
-    user_id INT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL CHECK (length(nom) <= 100),
+    user_id INTEGER NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE
 );
 
--- Table des tâches
+-- =====================================================
+-- TÂCHES
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS tasks (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    titre VARCHAR(255) NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre TEXT NOT NULL CHECK (length(titre) BETWEEN 1 AND 255),
     description TEXT,
-    priorite ENUM('basse', 'moyenne', 'haute') DEFAULT 'moyenne',
-    statut ENUM('en attente', 'en cours', 'terminée') DEFAULT 'en attente',
-    date_limite DATE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL DEFAULT NULL,
-    user_id INT NOT NULL,
-    category_id INT NULL,
+    priorite TEXT NOT NULL DEFAULT 'moyenne'
+        CHECK (priorite IN ('basse', 'moyenne', 'haute')),
+    statut TEXT NOT NULL DEFAULT 'en attente'
+        CHECK (statut IN ('en attente', 'en cours', 'terminée')),
+    date_limite TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT,
+    user_id INTEGER NOT NULL,
+    category_id INTEGER,
     FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories(id)
         ON DELETE SET NULL
 );
 
--- Historique des tâches
+-- =====================================================
+-- HISTORIQUE DES TÂCHES
+-- =====================================================
+
 CREATE TABLE IF NOT EXISTS task_history (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    task_id INT NOT NULL,
-    action VARCHAR(255) NOT NULL,
-    date_action TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    date_action TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (task_id) REFERENCES tasks(id)
         ON DELETE CASCADE
 );
 
-CREATE TABLE password_resets (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL UNIQUE,
-    token_hash VARCHAR(64) NOT NULL,
-    expires_at DATETIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+-- =====================================================
+-- RÉINITIALISATION DES MOTS DE PASSE
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL UNIQUE,
+    token_hash TEXT NOT NULL CHECK (length(token_hash) = 64),
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE
 );
+
+-- =====================================================
+-- CLIENTS
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS clients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    telephone TEXT,
+    adresse TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- PRODUITS
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    reference TEXT NOT NULL UNIQUE,
+    categorie TEXT,
+    prix REAL NOT NULL CHECK (prix >= 0),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- COMMANDES
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    numero TEXT NOT NULL UNIQUE,
+    client_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    statut TEXT NOT NULL DEFAULT 'en attente'
+        CHECK (statut IN ('en attente', 'validée', 'expédiée', 'annulée')),
+    total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
+    date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id) REFERENCES clients(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- =====================================================
+-- LIGNES DE COMMANDES
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire REAL NOT NULL CHECK (prix_unitaire >= 0),
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- =====================================================
+-- INDEX POUR AMÉLIORER LES RECHERCHES
+-- =====================================================
+
+CREATE INDEX IF NOT EXISTS idx_tasks_user_deleted
+    ON tasks(user_id, deleted_at);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_user_status
+    ON tasks(user_id, statut);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_user_due_date
+    ON tasks(user_id, date_limite);
+
+CREATE INDEX IF NOT EXISTS idx_categories_user
+    ON categories(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_task_history_task
+    ON task_history(task_id);
+
+CREATE INDEX IF NOT EXISTS idx_clients_nom
+    ON clients(nom, prenom);
+
+CREATE INDEX IF NOT EXISTS idx_products_nom
+    ON products(nom);
+
+CREATE INDEX IF NOT EXISTS idx_orders_user_date
+    ON orders(user_id, date_commande);
+
+CREATE INDEX IF NOT EXISTS idx_orders_statut
+    ON orders(statut);
+
+-- =====================================================
+-- MISE À JOUR AUTOMATIQUE DE updated_at
+-- =====================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_tasks_updated_at
+AFTER UPDATE ON tasks
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE tasks
+    SET updated_at = CURRENT_TIMESTAMP
+    WHERE id = NEW.id;
+END;
