@@ -1,7 +1,4 @@
--- =====================================================
--- FLIGHT-MVC : DONNEES INITIALES DE DEMONSTRATION
--- Base de données : SQLite
--- =====================================================
+
 
 PRAGMA foreign_keys = ON;
 

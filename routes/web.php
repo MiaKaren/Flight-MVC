@@ -164,4 +164,29 @@ $routes = [
         'controller' => 'OrderController',
         'method' => 'updateStatus'
     ],
+    // Gestion du panier
+'/cart' => [
+    'controller' => 'CartController',
+    'method' => 'index'
+],
+
+'/cart/add' => [
+    'controller' => 'CartController',
+    'method' => 'add'
+],
+
+'/cart/update' => [
+    'controller' => 'CartController',
+    'method' => 'update'
+],
+
+'/cart/remove' => [
+    'controller' => 'CartController',
+    'method' => 'remove'
+],
+
+'/cart/clear' => [
+    'controller' => 'CartController',
+    'method' => 'clear'
+],
 ];
