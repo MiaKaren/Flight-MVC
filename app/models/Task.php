@@ -168,4 +168,22 @@ public function getAll()
             ':user_id' => $userId
         ]);
     }
+    // Récupérer les variantes disponibles d'un produit
+public function getVariants($productId)
+{
+    $sql = "
+        SELECT id, taille, couleur, stock
+        FROM product_variants
+        WHERE product_id = :product_id
+        AND stock > 0
+        ORDER BY taille, couleur
+    ";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([
+        ':product_id' => $productId
+    ]);
+
+    return $stmt->fetchAll();
+}
 }
