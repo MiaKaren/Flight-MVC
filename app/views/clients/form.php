@@ -77,6 +77,8 @@
 
     <a href="/mvc/Flight-MVC/public/clients">Annuler</a>
 
+    <script src="/mvc/Flight-MVC/public/js/forms.js"></script>
+
 </form>
 
 </body>
