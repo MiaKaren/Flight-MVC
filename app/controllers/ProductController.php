@@ -8,11 +8,6 @@ class ProductController
     // Afficher les produits
     public function index()
     {
-        Auth::requireRole([
-            'utilisateur',
-            'gestionnaire',
-            'administrateur'
-        ]);
 
         $q = trim($_GET['q'] ?? '');
         $category = trim($_GET['category'] ?? '');

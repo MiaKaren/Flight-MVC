@@ -15,7 +15,9 @@ class CartController
     // Afficher le panier
     public function index()
     {
-        $items = $this->cart->getItems();
+        $items = $this->cart->getDetailedItems();
+        $total = $this->cart->getTotal();
+        $totalArticles = $this->cart->getCount();
 
         require __DIR__ . '/../views/cart/index.php';
     }
@@ -34,7 +36,7 @@ class CartController
         if ($this->cart->add($variantId, $quantity)) {
             header('Location: /mvc/Flight-MVC/public/cart');
         } else {
-            header('Location: /mvc/Flight-MVC/public/products');
+            header('Location: /mvc/Flight-MVC/public/products?error=stock');
         }
 
         exit;
@@ -51,7 +53,10 @@ class CartController
         $variantId = $_POST['variant_id'] ?? 0;
         $quantity = $_POST['quantity'] ?? 0;
 
-        $this->cart->update($variantId, $quantity);
+        if (!$this->cart->update($variantId, $quantity)) {
+            header('Location: /mvc/Flight-MVC/public/cart?error=stock');
+            exit;
+        }
 
         header('Location: /mvc/Flight-MVC/public/cart');
         exit;
@@ -76,6 +81,11 @@ class CartController
     // Vider le panier
     public function clear()
     {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: /mvc/Flight-MVC/public/cart');
+            exit;
+        }
+
         $this->cart->clear();
 
         header('Location: /mvc/Flight-MVC/public/cart');
