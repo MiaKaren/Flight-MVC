@@ -8,69 +8,127 @@
 </head>
 <body>
 
-<div class="container">
+<div class="order-detail-page">
 
-    <h1>Détails de la commande n°<?= (int) $order['id'] ?></h1>
+    <div class="order-detail-header">
+        <div>
+            <h1>Détails de la commande</h1>
+            <p>
+                Commande n°<?= (int) $order['id'] ?>
+            </p>
+        </div>
 
-    <p>
-        Date :
-        <?= htmlspecialchars($order['created_at'] ?? '') ?>
-    </p>
+        <a href="/mvc/Flight-MVC/public/orders" class="order-detail-back">
+            ← Mes commandes
+        </a>
+    </div>
 
-    <p>
-        Statut :
-        <?= htmlspecialchars($order['status'] ?? '') ?>
-    </p>
+    <div class="order-detail-card">
+        <h2>Informations de la commande</h2>
 
-    <h2>Articles commandés</h2>
+        <div class="order-detail-info">
 
-    <?php if (empty($lines)): ?>
-
-        <p>Aucun article dans cette commande.</p>
-
-    <?php else: ?>
-
-        <?php foreach ($lines as $line): ?>
-
-            <div class="order-line">
-
-                <h3>
-                    <?= htmlspecialchars($line['product_name'] ?? 'Vêtement') ?>
-                </h3>
-
-                <p>Taille : <?= htmlspecialchars($line['size'] ?? '-') ?></p>
-
-                <p>Couleur : <?= htmlspecialchars($line['color'] ?? '-') ?></p>
-
-                <p>Quantité : <?= (int) $line['quantity'] ?></p>
-
-                <p>
-                    Prix unitaire :
-                    <?= number_format((float) $line['unit_price'], 0, ',', ' ') ?> Ar
-                </p>
-
-                <p>
-                    Sous-total :
-                    <?= number_format(
-                        (float) $line['quantity'] * (float) $line['unit_price'],
-                        0,
-                        ',',
-                        ' '
-                    ) ?> Ar
-                </p>
-
+            <div>
+                <span>Numéro de commande</span>
+                <strong>#<?= (int) $order['id'] ?></strong>
             </div>
 
-        <?php endforeach; ?>
+            <div>
+                <span>Date de commande</span>
+                <strong><?= htmlspecialchars($order['created_at'] ?? '') ?></strong>
+            </div>
 
-    <?php endif; ?>
+            <div>
+                <span>Statut</span>
+                <strong>
+                    <?php
+                    $statuses = [
+                        'validated' => 'Validée',
+                        'draft' => 'En attente',
+                        'delivered' => 'Livrée',
+                        'cancelled' => 'Annulée'
+                    ];
+                    echo htmlspecialchars($statuses[$order['status']] ?? $order['status']);
+                    ?>
+                </strong>
+            </div>
 
-    <h2>
-        Total :
-        <?= number_format((float) $order['total'], 0, ',', ' ') ?> Ar
-    </h2>
+            <div>
+                <span>Adresse de livraison</span>
+                <strong>
+                    <?= htmlspecialchars($order['adresse_livraison'] ?? 'Non renseignée') ?>
+                </strong>
+            </div>
 
-    <a href="/mvc/Flight-MVC/public/orders">Retour à mes commandes</a>
+            <div>
+                <span>Téléphone</span>
+                <strong>
+                    <?= htmlspecialchars($order['telephone_livraison'] ?? 'Non renseigné') ?>
+                </strong>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="order-detail-card">
+        <h2>Articles commandés</h2>
+
+        <?php if (empty($lines)): ?>
+
+            <p>Aucun article dans cette commande.</p>
+
+        <?php else: ?>
+
+            <table class="order-detail-table">
+                <thead>
+                    <tr>
+                        <th>Vêtement</th>
+                        <th>Taille</th>
+                        <th>Couleur</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Sous-total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <?php foreach ($lines as $line): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($line['product_name'] ?? 'Vêtement') ?></td>
+                            <td><?= htmlspecialchars($line['size'] ?? '-') ?></td>
+                            <td><?= htmlspecialchars($line['color'] ?? '-') ?></td>
+                            <td><?= (int) $line['quantity'] ?></td>
+                            <td>
+                                <?= number_format((float) $line['unit_price'], 0, ',', ' ') ?> Ar
+                            </td>
+                            <td>
+                                <?= number_format(
+                                    (float) $line['quantity'] * (float) $line['unit_price'],
+                                    0,
+                                    ',',
+                                    ' '
+                                ) ?> Ar
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+        <?php endif; ?>
+
+        <div class="order-detail-total">
+            <span>Total de la commande</span>
+            <strong>
+                <?= number_format((float) $order['total'], 0, ',', ' ') ?> Ar
+            </strong>
+        </div>
+    </div>
+
+    <div class="order-detail-actions">
+        <a href="/mvc/Flight-MVC/public/products" class="order-detail-back">
+            Continuer mes achats →
+        </a>
+    </div>
 
 </div>
 

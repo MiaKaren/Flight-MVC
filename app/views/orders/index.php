@@ -12,46 +12,93 @@ $totalCommandes = count($orders);
 </head>
 <body>
 
-<div class="container">
-    <h1>Mes commandes</h1>
+<div class="orders-page">
 
-    <p>Nombre de commandes : <?= $totalCommandes ?></p>
+    <div class="orders-header">
+        <div>
+            <h1>Mes commandes</h1>
+            <p>Retrouvez ici l'historique de vos achats.</p>
+        </div>
+
+        <a href="/mvc/Flight-MVC/public/products" class="orders-back-link">
+            ← Retour à la boutique
+        </a>
+    </div>
+
+    <div class="orders-summary">
+        <span>Vos commandes</span>
+        <strong><?= $totalCommandes ?></strong>
+    </div>
 
     <?php if (empty($orders)): ?>
 
-        <p>Vous n'avez pas encore passé de commande.</p>
-        <a href="/mvc/Flight-MVC/public/products">Découvrir nos vêtements</a>
+        <div class="orders-empty">
+            <h2>Aucune commande pour le moment</h2>
+            <p>Vous n'avez pas encore effectué d'achat.</p>
+            <a href="/mvc/Flight-MVC/public/products" class="orders-shop-button">
+                Découvrir nos vêtements
+            </a>
+        </div>
 
     <?php else: ?>
 
-        <?php foreach ($orders as $order): ?>
+        <div class="orders-list">
 
-            <div class="order-card">
-                <h3>
-                    Commande n°<?= htmlspecialchars((string) $order['id']) ?>
-                </h3>
+            <?php foreach ($orders as $order): ?>
 
-                <p>
-                    Date :
-                    <?= htmlspecialchars($order['created_at'] ?? '') ?>
-                </p>
+                <?php
+                $status = $order['status'] ?? '';
+                $statusLabels = [
+                    'validated' => 'Validée',
+                    'draft' => 'En attente',
+                    'delivered' => 'Livrée',
+                    'cancelled' => 'Annulée'
+                ];
 
-                <p>
-                    Statut :
-                    <?= htmlspecialchars($order['status'] ?? '') ?>
-                </p>
+                $statusLabel = $statusLabels[$status] ?? $status;
+                ?>
 
-                <p>
-                    Total :
-                    <?= number_format((float) ($order['total'] ?? 0), 0, ',', ' ') ?> Ar
-                </p>
+                <article class="order-card">
 
-                <a href="/mvc/Flight-MVC/public/orders/show?id=<?= (int) $order['id'] ?>">
-                    Voir les détails
-                </a>
-            </div>
+                    <div class="order-card-top">
+                        <div>
+                            <span class="order-label">Commande</span>
+                            <h3>N°<?= htmlspecialchars((string) $order['id']) ?></h3>
+                        </div>
 
-        <?php endforeach; ?>
+                        <span class="order-status status-<?= htmlspecialchars($status) ?>">
+                            <?= htmlspecialchars($statusLabel) ?>
+                        </span>
+                    </div>
+
+                    <div class="order-card-info">
+                        <div>
+                            <span>Date de commande</span>
+                            <strong>
+                                <?= htmlspecialchars($order['created_at'] ?? '') ?>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Montant total</span>
+                            <strong class="order-price">
+                                <?= number_format((float) ($order['total'] ?? 0), 0, ',', ' ') ?> Ar
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="order-card-bottom">
+                        <a href="/mvc/Flight-MVC/public/orders/show?id=<?= (int) $order['id'] ?>"
+                           class="order-details-button">
+                            Voir les détails →
+                        </a>
+                    </div>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </div>
 
     <?php endif; ?>
 
