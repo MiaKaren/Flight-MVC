@@ -24,6 +24,19 @@ class Order
 
         return $stmt->fetchAll();
     }
+    // Récupérer toutes les commandes pour le gestionnaire
+    public function getAll()
+    {
+        $sql = "SELECT orders.*, users.nom, users.prenom, users.email
+            FROM {$this->table}
+            INNER JOIN users ON orders.user_id = users.id
+            ORDER BY orders.created_at DESC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 
     // Récupérer une commande appartenant à un utilisateur
     public function getByIdAndUser($orderId, $userId)
@@ -68,21 +81,21 @@ class Order
         ]);
     }
     // Recalculer le total d'une commande
-public function updateTotal($orderId)
-{
-    $orderLine = new OrderLine();
-    $total = $orderLine->getTotalByOrder($orderId);
+    public function updateTotal($orderId)
+    {
+        $orderLine = new OrderLine();
+        $total = $orderLine->getTotalByOrder($orderId);
 
-    $sql = "UPDATE {$this->table}
+        $sql = "UPDATE {$this->table}
             SET total = :total,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = :id";
 
-    $stmt = $this->conn->prepare($sql);
+        $stmt = $this->conn->prepare($sql);
 
-    return $stmt->execute([
-        ':total' => $total,
-        ':id' => $orderId
-    ]);
-}
+        return $stmt->execute([
+            ':total' => $total,
+            ':id' => $orderId
+        ]);
+    }
 }

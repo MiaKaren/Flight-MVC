@@ -176,6 +176,15 @@ class OrderController
             exit;
         }
     }
+    // Afficher toutes les commandes pour le gestionnaire
+public function manage()
+{
+    Auth::requireManager();
+
+    $orders = $this->order->getAll();
+
+    require_once __DIR__ . '/../views/orders/manage.php';
+}
 
     // Afficher les détails d'une commande appartenant au client
     public function show()

@@ -173,6 +173,10 @@ $routes = [
         'controller' => 'OrderController',
         'method' => 'show'
     ],
+    '/orders/manage' => [
+    'controller' => 'OrderController',
+    'method' => 'manage'
+],
     // Gestion du panier
     '/cart' => [
         'controller' => 'CartController',
