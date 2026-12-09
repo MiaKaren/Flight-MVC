@@ -119,6 +119,9 @@
                     <form action="/mvc/Flight-MVC/public/cart/clear" method="POST">
                         <button type="submit">Vider le panier</button>
                     </form>
+                    <a href="/mvc/Flight-MVC/public/orders/create" class="btn-primary">
+                        Passer la commande
+                    </a>
 
                     <a href="/mvc/Flight-MVC/public/products">
                         Continuer mes achats

@@ -1,94 +1,91 @@
+```php
+<?php
+$baseUrl = '/mvc/Flight-MVC/public';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Créer une commande</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finaliser ma commande</title>
+    <link rel="stylesheet" href="<?= $baseUrl ?>/css/style.css">
 </head>
 <body>
 
-<h1>Créer une commande</h1>
+<div class="container">
+    <h1>Finaliser ma commande</h1>
 
-<?php if (empty($clients)): ?>
-
-    <p>
-        Aucun client n'est enregistré.
-        Ajoutez un client avant de créer une commande.
-    </p>
-
-    <a href="/mvc/Flight-MVC/public/clients/create">
-        Ajouter un client
-    </a>
-
-<?php elseif (empty($products)): ?>
-
-    <p>
-        Aucun produit disponible en stock.
-        Ajoutez des produits avant de créer une commande.
-    </p>
-
-    <a href="/mvc/Flight-MVC/public/products/create">
-        Ajouter un produit
-    </a>
-
-<?php else: ?>
-
-    <form
-        method="POST"
-        action="/mvc/Flight-MVC/public/orders/store"
-        onsubmit="return confirm('Confirmer la création de cette commande ?');"
-    >
-
-        <p>
-            <label for="client_id">Client :</label>
-
-            <select name="client_id" id="client_id" required>
-                <option value="">Choisir un client</option>
-
-                <?php foreach ($clients as $client): ?>
-                    <option value="<?= (int) $client['id'] ?>">
-                        <?= htmlspecialchars(
-                            $client['nom'] . ' ' . $client['prenom']
-                        ) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+    <?php if (isset($_GET['error'])): ?>
+        <p class="cart-error">
+            <?php if ($_GET['error'] === 'required'): ?>
+                Veuillez remplir tous les champs.
+            <?php else: ?>
+                Impossible de valider la commande. Vérifiez les stocks et réessayez.
+            <?php endif; ?>
         </p>
+    <?php endif; ?>
 
-        <h2>Produits disponibles</h2>
+    <h2>Récapitulatif de vos articles</h2>
 
-        <?php foreach ($products as $product): ?>
+    <?php foreach ($items as $item): ?>
+        <div class="order-line">
+            <h3><?= htmlspecialchars($item['product_name']) ?></h3>
 
-            <div>
-                <label>
-                    <?= htmlspecialchars($product['nom']) ?>
+            <p>Référence : <?= htmlspecialchars($item['product_reference']) ?></p>
+            <p>Taille : <?= htmlspecialchars($item['size']) ?></p>
+            <p>Couleur : <?= htmlspecialchars($item['color']) ?></p>
+            <p>Quantité : <?= (int) $item['quantity'] ?></p>
+            <p>
+                Prix unitaire :
+                <?= number_format((float) $item['price'], 0, ',', ' ') ?> Ar
+            </p>
+            <p>
+                Sous-total :
+                <?= number_format((float) $item['subtotal'], 0, ',', ' ') ?> Ar
+            </p>
+        </div>
+    <?php endforeach; ?>
 
-                    — <?= number_format($product['prix'], 2, ',', ' ') ?>
+    <h2>
+        Total à payer :
+        <?= number_format((float) $total, 0, ',', ' ') ?> Ar
+    </h2>
 
-                    — Stock : <?= (int) $product['stock'] ?>
+    <h2>Informations de livraison</h2>
 
-                    <input
-                        type="number"
-                        name="quantite[<?= (int) $product['id'] ?>]"
-                        min="0"
-                        max="<?= (int) $product['stock'] ?>"
-                        value="0"
-                    >
-                </label>
-            </div>
+    <form action="<?= $baseUrl ?>/orders/store" method="POST">
 
-        <?php endforeach; ?>
+        <div class="form-group">
+            <label for="adresse_livraison">Adresse de livraison</label>
+            <textarea
+                id="adresse_livraison"
+                name="adresse_livraison"
+                rows="3"
+                required
+            ></textarea>
+        </div>
 
-        <button type="submit">Enregistrer la commande</button>
+        <div class="form-group">
+            <label for="telephone_livraison">Téléphone</label>
+            <input
+                type="tel"
+                id="telephone_livraison"
+                name="telephone_livraison"
+                required
+            >
+        </div>
 
+        <button type="submit" class="btn-primary">
+            Confirmer ma commande
+        </button>
     </form>
 
-<?php endif; ?>
+    <p>
+        <a href="<?= $baseUrl ?>/cart">Retour au panier</a>
+    </p>
+</div>
 
-<p>
-    <a href="/mvc/Flight-MVC/public/orders">Retour aux commandes</a>
-</p>
-
-<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>
+```
