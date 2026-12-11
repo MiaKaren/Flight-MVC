@@ -209,31 +209,79 @@ public function manage()
     }
 
     // Modification du statut réservée au gestionnaire
-    public function updateStatus()
-    {
-        Auth::requireManager();
+public function updateStatus()
+{
+    Auth::requireManager();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mvc/Flight-MVC/public/orders');
-            exit;
-        }
-
-        $orderId = (int) ($_POST['order_id'] ?? 0);
-        $status = $_POST['status'] ?? '';
-
-        $allowed = ['validated', 'delivered', 'cancelled'];
-
-        if ($orderId <= 0 || !in_array($status, $allowed, true)) {
-            header('Location: /mvc/Flight-MVC/public/orders?error=invalid');
-            exit;
-        }
-
-        if ($this->order->updateStatus($orderId, $status)) {
-            header('Location: /mvc/Flight-MVC/public/orders?success=updated');
-        } else {
-            header('Location: /mvc/Flight-MVC/public/orders?error=update');
-        }
-
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: /mvc/Flight-MVC/public/orders');
         exit;
     }
+
+    $orderId = (int) ($_POST['order_id'] ?? 0);
+    $newStatus = $_POST['status'] ?? '';
+
+    $allowed = ['validated', 'delivered', 'cancelled'];
+
+    if ($orderId <= 0 || !in_array($newStatus, $allowed, true)) {
+        header('Location: /mvc/Flight-MVC/public/orders?error=invalid');
+        exit;
+    }
+
+    // Récupérer la commande avant modification
+    $order = $this->order->getById($orderId);
+
+    if (!$order) {
+        header('Location: /mvc/Flight-MVC/public/orders?error=notfound');
+        exit;
+    }
+
+    $oldStatus = $order['status'];
+
+    // Éviter les changements inutiles
+    if ($oldStatus === $newStatus) {
+        header('Location: /mvc/Flight-MVC/public/orders?error=same');
+        exit;
+    }
+
+    // Vérifier les transitions autorisées
+    $transitions = [
+        'draft' => ['validated', 'cancelled'],
+        'validated' => ['delivered', 'cancelled']
+    ];
+
+    if (
+        !isset($transitions[$oldStatus]) ||
+        !in_array($newStatus, $transitions[$oldStatus], true)
+    ) {
+        header('Location: /mvc/Flight-MVC/public/orders?error=transition');
+        exit;
+    }
+
+    if ($this->order->updateStatus($orderId, $newStatus)) {
+
+        // Enregistrer le changement dans l'historique
+        $database = new Database();
+        $conn = $database->connect();
+
+        $sql = "INSERT INTO order_status_history
+                (order_id, ancien_statut, nouveau_statut, user_id)
+                VALUES (:order_id, :ancien, :nouveau, :user_id)";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([
+            ':order_id' => $orderId,
+            ':ancien' => $oldStatus,
+            ':nouveau' => $newStatus,
+            ':user_id' => $_SESSION['user_id']
+        ]);
+
+        header('Location: /mvc/Flight-MVC/public/orders?success=updated');
+    } else {
+        header('Location: /mvc/Flight-MVC/public/orders?error=update');
+    }
+
+    exit;
+}
+
 }

@@ -53,6 +53,14 @@ class Order
 
         return $stmt->fetch();
     }
+    public function getById($orderId)
+{
+    $sql = "SELECT * FROM {$this->table} WHERE id = :id";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([':id' => $orderId]);
+
+    return $stmt->fetch();
+}
 
     // Modifier le statut d'une commande
     public function updateStatus($orderId, $status)
