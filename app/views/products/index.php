@@ -20,12 +20,18 @@ require_once __DIR__ . '/../../securite/Auth.php';
 
         <div class="logo">MA BOUTIQUE</div>
 
-        <nav>
-            <a href="/mvc/Flight-MVC/public/">Accueil</a>
-            <a href="/mvc/Flight-MVC/public/products">Boutique</a>
-            <?php $variants = $product['variants'] ?? []; ?>
-            <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
-        </nav>
+       <nav>
+    <a href="/mvc/Flight-MVC/public/">Accueil</a>
+
+    <?php if (Auth::hasRole(['gestionnaire', 'administrateur'])): ?>
+        <a href="/mvc/Flight-MVC/public/orders/manage">
+            Gestion des commandes
+        </a>
+    <?php endif; ?>
+
+    <a href="/mvc/Flight-MVC/public/products">Boutique</a>
+    <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
+</nav>
 
     </header>
 

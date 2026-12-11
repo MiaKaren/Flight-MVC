@@ -16,17 +16,27 @@
     <div class="logo">MA BOUTIQUE</div>
 
     <nav>
-        <a href="/mvc/Flight-MVC/public/">Accueil</a>
-        <a href="/mvc/Flight-MVC/public/products">Boutique</a>
+    <a href="/mvc/Flight-MVC/public/">Accueil</a>
 
-        <?php if ($isLoggedIn): ?>
-            <a href="/mvc/Flight-MVC/public/cart">Mon panier</a>
-            <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
-        <?php else: ?>
-            <a href="/mvc/Flight-MVC/public/login">Connexion</a>
-            <a href="/mvc/Flight-MVC/public/register">Inscription</a>
-        <?php endif; ?>
-    </nav>
+    <?php if (
+        $isLoggedIn &&
+        in_array($_SESSION['role'] ?? '', ['gestionnaire', 'administrateur'], true)
+    ): ?>
+        <a href="/mvc/Flight-MVC/public/orders/manage">
+            Gestion des commandes
+        </a>
+    <?php endif; ?>
+
+    <a href="/mvc/Flight-MVC/public/products">Boutique</a>
+
+    <?php if ($isLoggedIn): ?>
+        <a href="/mvc/Flight-MVC/public/cart">Mon panier</a>
+        <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
+    <?php else: ?>
+        <a href="/mvc/Flight-MVC/public/login">Connexion</a>
+        <a href="/mvc/Flight-MVC/public/register">Inscription</a>
+    <?php endif; ?>
+</nav>
 
 </header>
 
