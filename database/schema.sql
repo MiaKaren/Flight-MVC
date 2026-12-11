@@ -69,6 +69,22 @@ CREATE TABLE IF NOT EXISTS task_history (
     FOREIGN KEY (task_id) REFERENCES tasks(id)
         ON DELETE CASCADE
 );
+-- =====================================================
+-- HISTORIQUE DES STATUTS DES COMMANDES
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    ancien_statut TEXT,
+    nouveau_statut TEXT NOT NULL,
+    user_id INTEGER,
+    date_action TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE SET NULL
+);
 
 -- =====================================================
 -- RÉINITIALISATION DES MOTS DE PASSE
