@@ -149,6 +149,37 @@ $routes = [
         'method' => 'delete'
     ],
 
+    // Gestion des catégories de vêtements
+    '/product-categories' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'index'
+    ],
+
+    '/product-categories/create' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'create'
+    ],
+
+    '/product-categories/store' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'store'
+    ],
+
+    '/product-categories/edit' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'edit'
+    ],
+
+    '/product-categories/update' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'update'
+    ],
+
+    '/product-categories/delete' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'delete'
+    ],
+
     // Gestion des commandes
     '/orders' => [
         'controller' => 'OrderController',
