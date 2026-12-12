@@ -128,6 +128,14 @@ CREATE TABLE IF NOT EXISTS products (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Catégories des vêtements
+CREATE TABLE IF NOT EXISTS product_categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL COLLATE NOCASE UNIQUE
+        CHECK(length(trim(nom)) BETWEEN 1 AND 100),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- =====================================================
 -- COMMANDES
 -- =====================================================
