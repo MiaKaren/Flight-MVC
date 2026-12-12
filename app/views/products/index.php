@@ -83,11 +83,17 @@ require_once __DIR__ . '/../../securite/Auth.php';
         <?php if (Auth::isManager()): ?>
 
             <div class="catalogue-admin">
+                
                 <a href="/mvc/Flight-MVC/public/products/create" class="btn">
                     + Ajouter un produit
                 </a>
+                
+                <a href="/mvc/Flight-MVC/public/product-categories" class="btn">
+                    Gérer les catégories
+                </a>
+                
             </div>
-
+                
         <?php endif; ?>
 
      
