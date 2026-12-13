@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS products (
     categorie TEXT,
     prix REAL NOT NULL CHECK (prix >= 0),
     stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    image TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
