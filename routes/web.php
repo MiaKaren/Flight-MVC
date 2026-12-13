@@ -180,6 +180,32 @@ $routes = [
         'method' => 'delete'
     ],
 
+        // Catalogue administratif des vêtements
+    '/admin/products' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'index'
+    ],
+
+    '/admin/products/create' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'create'
+    ],
+
+    '/admin/products/store' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'store'
+    ],
+
+    '/admin/products/edit' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'edit'
+    ],
+
+    '/admin/products/update' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'update'
+    ],
+    
     // Gestion des commandes
     '/orders' => [
         'controller' => 'OrderController',
