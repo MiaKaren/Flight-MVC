@@ -1,5 +1,7 @@
 ```php
 <?php
+require_once __DIR__ . '/../../securite/Auth.php';
+
 $baseUrl = '/mvc/Flight-MVC/public';
 ?>
 
@@ -55,6 +57,7 @@ $baseUrl = '/mvc/Flight-MVC/public';
     <h2>Informations de livraison</h2>
 
     <form action="<?= $baseUrl ?>/orders/store" method="POST">
+        <?= Auth::csrfField() ?>
 
         <div class="form-group">
             <label for="adresse_livraison">Adresse de livraison</label>

@@ -55,6 +55,8 @@ class OrderController
             exit;
         }
 
+        Auth::requireValidCsrf();
+
         $adresse = trim($_POST['adresse_livraison'] ?? '');
         $telephone = trim($_POST['telephone_livraison'] ?? '');
 
@@ -222,6 +224,8 @@ class OrderController
             header('Location: /mvc/Flight-MVC/public/orders');
             exit;
         }
+
+        Auth::requireValidCsrf();
 
         $orderId = (int) ($_POST['order_id'] ?? 0);
         $newStatus = $_POST['status'] ?? '';

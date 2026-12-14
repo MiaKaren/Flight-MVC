@@ -12,6 +12,16 @@ class CartController
         $this->cart = new Cart();
     }
 
+    // Vérifier un identifiant ou une quantité positive
+    private function isPositiveInteger($value)
+    {
+        return filter_var(
+            $value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) !== false;
+    }
+
     // Afficher le panier
     public function index()
     {
@@ -30,8 +40,23 @@ class CartController
             exit;
         }
 
-        $variantId = $_POST['variant_id'] ?? 0;
+        Auth::requireValidCsrf();
+
+        $variantId = $_POST['variant_id'] ?? null;
         $quantity = $_POST['quantity'] ?? 1;
+
+        if (
+            !is_scalar($variantId) ||
+            !is_scalar($quantity) ||
+            !$this->isPositiveInteger($variantId) ||
+            !$this->isPositiveInteger($quantity)
+        ) {
+            header('Location: /mvc/Flight-MVC/public/products?error=invalid');
+            exit;
+        }
+
+        $variantId = (int) $variantId;
+        $quantity = (int) $quantity;
 
         if ($this->cart->add($variantId, $quantity)) {
             header('Location: /mvc/Flight-MVC/public/cart');
@@ -50,8 +75,23 @@ class CartController
             exit;
         }
 
-        $variantId = $_POST['variant_id'] ?? 0;
-        $quantity = $_POST['quantity'] ?? 0;
+        Auth::requireValidCsrf();
+
+        $variantId = $_POST['variant_id'] ?? null;
+        $quantity = $_POST['quantity'] ?? null;
+
+        if (
+            !is_scalar($variantId) ||
+            !is_scalar($quantity) ||
+            !$this->isPositiveInteger($variantId) ||
+            !$this->isPositiveInteger($quantity)
+        ) {
+            header('Location: /mvc/Flight-MVC/public/cart?error=invalid');
+            exit;
+        }
+
+        $variantId = (int) $variantId;
+        $quantity = (int) $quantity;
 
         if (!$this->cart->update($variantId, $quantity)) {
             header('Location: /mvc/Flight-MVC/public/cart?error=stock');
@@ -70,9 +110,19 @@ class CartController
             exit;
         }
 
-        $variantId = $_POST['variant_id'] ?? 0;
+        Auth::requireValidCsrf();
 
-        $this->cart->remove($variantId);
+        $variantId = $_POST['variant_id'] ?? null;
+
+        if (
+            !is_scalar($variantId) ||
+            !$this->isPositiveInteger($variantId)
+        ) {
+            header('Location: /mvc/Flight-MVC/public/cart?error=invalid');
+            exit;
+        }
+
+        $this->cart->remove((int) $variantId);
 
         header('Location: /mvc/Flight-MVC/public/cart');
         exit;
@@ -85,6 +135,8 @@ class CartController
             header('Location: /mvc/Flight-MVC/public/cart');
             exit;
         }
+
+        Auth::requireValidCsrf();
 
         $this->cart->clear();
 

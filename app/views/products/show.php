@@ -4,10 +4,13 @@ require_once __DIR__ . '/../../securite/Auth.php';
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title><?= htmlspecialchars($product['nom']) ?> - Ma Boutique</title>
+
     <link rel="stylesheet" href="/mvc/Flight-MVC/public/css/style.css">
 </head>
 
@@ -43,30 +46,41 @@ require_once __DIR__ . '/../../securite/Auth.php';
         </p>
 
         <p class="price">
-            <?= number_format((float)$product['prix'], 0, ',', ' ') ?> Ar
+            <?= number_format((float) $product['prix'], 0, ',', ' ') ?> Ar
         </p>
 
         <?php if (!empty($variants)): ?>
 
             <h2>Choisissez votre taille et votre couleur</h2>
 
-            <form method="POST"
-                  action="/mvc/Flight-MVC/public/cart/add"
-                  class="add-cart-form">
+            <form
+                method="POST"
+                action="/mvc/Flight-MVC/public/cart/add"
+                class="add-cart-form"
+            >
+
+                <?= Auth::csrfField() ?>
 
                 <label for="variant_id">Taille et couleur :</label>
 
                 <select name="variant_id" id="variant_id" required>
+
                     <option value="">Sélectionner une variante</option>
 
                     <?php foreach ($variants as $variant): ?>
-                        <option value="<?= (int)$variant['id'] ?>">
+
+                        <option value="<?= (int) $variant['id'] ?>">
+
                             <?= htmlspecialchars($variant['taille']) ?>
                             -
                             <?= htmlspecialchars($variant['couleur']) ?>
-                            (<?= (int)$variant['stock'] ?> disponible(s))
+
+                            (<?= (int) $variant['stock'] ?> disponible(s))
+
                         </option>
+
                     <?php endforeach; ?>
+
                 </select>
 
                 <label for="quantity">Quantité :</label>
