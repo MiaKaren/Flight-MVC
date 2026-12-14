@@ -193,10 +193,14 @@ class OrderController
 
         $orderId = (int) ($_GET['id'] ?? 0);
 
-        $order = $this->order->getByIdAndUser(
-            $orderId,
-            $_SESSION['user_id']
-        );
+        if (Auth::hasRole(['gestionnaire', 'administrateur'])) {
+            $order = $this->order->getById($orderId);
+        } else {
+            $order = $this->order->getByIdAndUser(
+                $orderId,
+                $_SESSION['user_id']
+            );
+        }
 
         if (!$order) {
             http_response_code(403);
