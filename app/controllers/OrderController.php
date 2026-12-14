@@ -1,4 +1,3 @@
-```php
 <?php
 
 require_once __DIR__ . '/../models/Order.php';
@@ -81,6 +80,7 @@ class OrderController
                 $stmt = $db->prepare(
                     "SELECT stock FROM product_variants WHERE id = :id"
                 );
+
                 $stmt->execute([':id' => $item['variant_id']]);
                 $stock = $stmt->fetchColumn();
 
@@ -176,6 +176,7 @@ class OrderController
             exit;
         }
     }
+
     // Afficher toutes les commandes pour le gestionnaire
     public function manage()
     {
@@ -186,7 +187,7 @@ class OrderController
         require_once __DIR__ . '/../views/orders/manage.php';
     }
 
-    // Afficher les détails d'une commande appartenant au client
+    // Afficher les détails d'une commande
     public function show()
     {
         Auth::requireLogin();
@@ -232,7 +233,7 @@ class OrderController
             exit;
         }
 
-        // Récupérer la commande avant modification
+        // Récupérer la commande
         $order = $this->order->getById($orderId);
 
         if (!$order) {
@@ -262,24 +263,15 @@ class OrderController
             exit;
         }
 
-        if ($this->order->updateStatus($orderId, $newStatus)) {
+        // Le modèle gère le statut, le stock et l'historique
+        // dans une seule transaction
+        $success = $this->order->updateStatus(
+            $orderId,
+            $newStatus,
+            (int) $_SESSION['user_id']
+        );
 
-            // Enregistrer le changement dans l'historique
-            $database = new Database();
-            $conn = $database->connect();
-
-            $sql = "INSERT INTO order_status_history
-                (order_id, ancien_statut, nouveau_statut, user_id)
-                VALUES (:order_id, :ancien, :nouveau, :user_id)";
-
-            $stmt = $conn->prepare($sql);
-            $stmt->execute([
-                ':order_id' => $orderId,
-                ':ancien' => $oldStatus,
-                ':nouveau' => $newStatus,
-                ':user_id' => $_SESSION['user_id']
-            ]);
-
+        if ($success) {
             header('Location: /mvc/Flight-MVC/public/orders?success=updated');
         } else {
             header('Location: /mvc/Flight-MVC/public/orders?error=update');
@@ -287,5 +279,4 @@ class OrderController
 
         exit;
     }
-
 }

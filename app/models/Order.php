@@ -62,97 +62,118 @@ class Order
         return $stmt->fetch();
     }
 
-    // Modifier le statut d'une commande
-    // Modifier le statut et restituer le stock en cas d'annulation
-    public function updateStatus($orderId, $status)
-    {
-        $allowedStatuses = [
-            'draft',
-            'validated',
-            'delivered',
-            'cancelled'
-        ];
+    public function updateStatus($orderId, $status, $userId)
+{
+    $allowedStatuses = ['draft', 'validated', 'delivered', 'cancelled'];
 
-        if (!in_array($status, $allowedStatuses, true) || $orderId <= 0) {
-            return false;
+    if (
+        $orderId <= 0 ||
+        !in_array($status, $allowedStatuses, true) ||
+        $userId <= 0
+    ) {
+        return false;
+    }
+
+    try {
+        $this->conn->beginTransaction();
+
+        // Récupérer le statut actuel
+        $stmt = $this->conn->prepare(
+            "SELECT status FROM {$this->table} WHERE id = :id"
+        );
+        $stmt->execute([':id' => $orderId]);
+
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            throw new Exception("Commande introuvable.");
         }
 
-        try {
-            $this->conn->beginTransaction();
+        $oldStatus = $order['status'];
 
-            // Récupérer la commande
+        // Vérifier les transitions autorisées
+        $transitions = [
+            'draft' => ['validated', 'cancelled'],
+            'validated' => ['delivered', 'cancelled']
+        ];
+
+        if (
+            !isset($transitions[$oldStatus]) ||
+            !in_array($status, $transitions[$oldStatus], true)
+        ) {
+            throw new Exception("Transition non autorisée.");
+        }
+
+        // Restituer le stock uniquement en cas d'annulation
+        if ($oldStatus === 'validated' && $status === 'cancelled') {
+
             $stmt = $this->conn->prepare(
-                "SELECT status FROM {$this->table} WHERE id = :id"
-            );
-            $stmt->execute([':id' => $orderId]);
-            $order = $stmt->fetch();
-
-            if (!$order) {
-                throw new Exception("Commande introuvable.");
-            }
-
-            $oldStatus = $order['status'];
-
-            // Éviter les changements inutiles
-            if ($oldStatus === $status) {
-                throw new Exception("Le statut est déjà identique.");
-            }
-
-            // Restituer le stock uniquement lors de validated -> cancelled
-            if ($oldStatus === 'validated' && $status === 'cancelled') {
-
-                $stmt = $this->conn->prepare(
-                    "SELECT variant_id, quantity
+                "SELECT variant_id, quantity
                  FROM order_lines
                  WHERE order_id = :order_id"
-                );
+            );
 
-                $stmt->execute([':order_id' => $orderId]);
-                $lines = $stmt->fetchAll();
+            $stmt->execute([':order_id' => $orderId]);
+            $lines = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                foreach ($lines as $line) {
-                    $restore = $this->conn->prepare(
-                        "UPDATE product_variants
+            foreach ($lines as $line) {
+                $restore = $this->conn->prepare(
+                    "UPDATE product_variants
                      SET stock = stock + :quantity
                      WHERE id = :variant_id"
-                    );
+                );
 
-                    $restore->execute([
-                        ':quantity' => (int) $line['quantity'],
-                        ':variant_id' => (int) $line['variant_id']
-                    ]);
+                $restore->execute([
+                    ':quantity' => (int) $line['quantity'],
+                    ':variant_id' => (int) $line['variant_id']
+                ]);
 
-                    if ($restore->rowCount() !== 1) {
-                        throw new Exception("Variante introuvable.");
-                    }
+                if ($restore->rowCount() !== 1) {
+                    throw new Exception("Variante introuvable.");
                 }
             }
+        }
 
-            // Modifier le statut
-            $stmt = $this->conn->prepare(
-                "UPDATE {$this->table}
+        // Modifier le statut
+        $stmt = $this->conn->prepare(
+            "UPDATE {$this->table}
              SET status = :status,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = :id"
-            );
+        );
 
-            $stmt->execute([
-                ':status' => $status,
-                ':id' => $orderId
-            ]);
+        $stmt->execute([
+            ':status' => $status,
+            ':id' => $orderId
+        ]);
 
-            $this->conn->commit();
+        // Enregistrer l'historique dans la même transaction
+        $stmt = $this->conn->prepare(
+            "INSERT INTO order_status_history
+             (order_id, ancien_statut, nouveau_statut, user_id)
+             VALUES (:order_id, :ancien, :nouveau, :user_id)"
+        );
 
-            return true;
+        $stmt->execute([
+            ':order_id' => $orderId,
+            ':ancien' => $oldStatus,
+            ':nouveau' => $status,
+            ':user_id' => $userId
+        ]);
 
-        } catch (Exception $e) {
-            if ($this->conn->inTransaction()) {
-                $this->conn->rollBack();
-            }
+        $this->conn->commit();
 
-            return false;
+        return true;
+
+    } catch (Exception $e) {
+
+        if ($this->conn->inTransaction()) {
+            $this->conn->rollBack();
         }
+
+        return false;
     }
+}
     // Recalculer le total d'une commande
     public function updateTotal($orderId)
     {
