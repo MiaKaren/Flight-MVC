@@ -24,8 +24,15 @@ $routesPubliques = [
     '/register',
     '/forgot-password',
     '/reset-password',
-    '/send-reset-link'
+    '/send-reset-link',
+    '/products',
+    '/products/show'
 ];
+
+// Vérifier si la route nécessite une connexion
+if (!in_array($route, $routesPubliques, true)) {
+    Auth::requireLogin();
+}
 
 // Vérifier si la route nécessite une connexion
 if (!in_array($route, $routesPubliques, true)) {

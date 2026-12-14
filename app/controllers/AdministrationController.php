@@ -1,18 +1,16 @@
 <?php
 
-require_once __DIR__ . '/../models/Administration.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../securite/Auth.php';
 
 class AdministrationController
 {
-    // Afficher la liste des utilisateurs
+    // Afficher les utilisateurs
     public function index()
     {
         Auth::requireAdmin();
 
-        $userModel = new User();
-        $users = $userModel->getAll();
+        $users = (new User())->getAll();
 
         require __DIR__ . '/../views/administration/index.php';
     }
@@ -23,11 +21,11 @@ class AdministrationController
         Auth::requireAdmin();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mvc/Flight-MVC/public/administration');
-            exit;
+            http_response_code(405);
+            exit('Méthode non autorisée.');
         }
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $role = $_POST['role'] ?? '';
 
         $rolesAutorises = [
@@ -37,24 +35,31 @@ class AdministrationController
         ];
 
         if (!$id || !in_array($role, $rolesAutorises, true)) {
-            http_response_code(400);
-            die("Données invalides.");
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Informations invalides.'));
+            exit;
         }
 
         if ((int) $id === (int) $_SESSION['user_id']) {
-            die("Vous ne pouvez pas modifier votre propre rôle.");
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Vous ne pouvez pas modifier votre propre rôle.'));
+            exit;
         }
 
         $userModel = new User();
 
         if (!$userModel->findById($id)) {
-            http_response_code(404);
-            die("Utilisateur introuvable.");
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Utilisateur introuvable.'));
+            exit;
         }
 
-        $userModel->updateRole($id, $role);
+        $ok = $userModel->updateRole($id, $role);
 
-        header('Location: /mvc/Flight-MVC/public/administration');
+        $message = $ok
+            ? 'Rôle modifié avec succès.'
+            : 'Impossible de modifier le rôle.';
+
+        $type = $ok ? 'success' : 'error';
+
+        header('Location: /mvc/Flight-MVC/public/administration?' . $type . '=' . urlencode($message));
         exit;
     }
 
@@ -64,32 +69,39 @@ class AdministrationController
         Auth::requireAdmin();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mvc/Flight-MVC/public/administration');
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+        $statut = filter_var($_POST['is_active'] ?? null, FILTER_VALIDATE_INT);
+
+        if (!$id || !in_array($statut, [0, 1], true)) {
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Informations invalides.'));
             exit;
         }
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-        $statut = filter_input(INPUT_POST, 'is_active', FILTER_VALIDATE_INT);
-
-        if (!$id || !in_array($statut, [0, 1], true)) {
-            http_response_code(400);
-            die("Données invalides.");
-        }
-
         if ((int) $id === (int) $_SESSION['user_id']) {
-            die("Vous ne pouvez pas désactiver votre propre compte.");
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Vous ne pouvez pas désactiver votre propre compte.'));
+            exit;
         }
 
         $userModel = new User();
 
         if (!$userModel->findById($id)) {
-            http_response_code(404);
-            die("Utilisateur introuvable.");
+            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Utilisateur introuvable.'));
+            exit;
         }
 
-        $userModel->updateStatus($id, $statut);
+        $ok = $userModel->updateStatus($id, $statut);
 
-        header('Location: /mvc/Flight-MVC/public/administration');
+        $message = $ok
+            ? 'Statut du compte modifié avec succès.'
+            : 'Impossible de modifier le statut du compte.';
+
+        $type = $ok ? 'success' : 'error';
+
+        header('Location: /mvc/Flight-MVC/public/administration?' . $type . '=' . urlencode($message));
         exit;
     }
 }

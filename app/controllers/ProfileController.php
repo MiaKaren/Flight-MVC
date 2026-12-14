@@ -38,43 +38,65 @@ class ProfileController
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['mot_de_passe'] ?? '';
 
-        if ($nom === '' || $prenom === '' ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
-            $error = "Veuillez remplir correctement tous les champs.";
-            $this->index();
-            return;
-        }
-
         $userModel = new User();
         $user = $userModel->findById($_SESSION['user_id']);
 
-        // Vérifier le mot de passe uniquement si l'e-mail change
+        if (
+            !$user ||
+            $nom === '' ||
+            $prenom === '' ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            $error = "Veuillez remplir correctement tous les champs.";
+            require __DIR__ . '/../views/profile/index.php';
+            return;
+        }
+
+        // Vérifier que l'adresse email n'appartient pas à un autre compte
+        $existingUser = $userModel->findByEmail($email);
+
+        if (
+            $existingUser &&
+            (int) $existingUser['id'] !== (int) $_SESSION['user_id']
+        ) {
+            $error = "Cette adresse email est déjà utilisée.";
+            require __DIR__ . '/../views/profile/index.php';
+            return;
+        }
+
+        // Vérifier le mot de passe si l'adresse email change
         if ($email !== $user['email']) {
-
-            if ($password === '') {
-                $error = "Votre mot de passe est obligatoire pour modifier votre adresse e-mail.";
-                $this->index();
-                return;
-            }
-
-            if (!$userModel->verifyPassword($_SESSION['user_id'], $password)) {
-                $error = "Mot de passe incorrect.";
-                $this->index();
+            if (
+                $password === '' ||
+                !$userModel->verifyPassword($_SESSION['user_id'], $password)
+            ) {
+                $error = "Mot de passe incorrect ou manquant.";
+                require __DIR__ . '/../views/profile/index.php';
                 return;
             }
         }
 
-        if ($userModel->update($_SESSION['user_id'], $nom, $prenom, $email)) {
+        try {
+            $ok = $userModel->update(
+                $_SESSION['user_id'],
+                $nom,
+                $prenom,
+                $email
+            );
+        } catch (PDOException $e) {
+            $ok = false;
+        }
 
+        if ($ok) {
             $_SESSION['user_name'] = $prenom;
+            $_SESSION['profile_success'] = "Votre profil a été modifié avec succès.";
 
             header('Location: /mvc/Flight-MVC/public/profile');
             exit;
         }
 
-        $error = "Impossible de modifier le profil.";
-        $this->index();
+        $error = "Impossible de modifier votre profil.";
+        require __DIR__ . '/../views/profile/index.php';
     }
 
     // Changer le mot de passe

@@ -29,6 +29,7 @@
        name="email"
        autocomplete="username"
        required>
+       </div>
 
             <div class="form-group">
                 <label for="password">Mot de passe</label>
@@ -59,5 +60,6 @@
     </div>
 </div>
 
+<script src="/mvc/Flight-MVC/public/js/forms.js"></script>
 </body>
 </html>

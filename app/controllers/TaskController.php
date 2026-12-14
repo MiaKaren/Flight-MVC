@@ -59,8 +59,8 @@ public function index()
         $data = [
             'titre' => trim($_POST['titre'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'normale',
-            'statut' => $_POST['statut'] ?? 'en_attente',
+            'priorite' => $_POST['priorite'] ?? 'moyenne',
+            'statut' => $_POST['statut'] ?? 'en attente',
             'date_limite' => $_POST['date_limite'] ?? null,
             'user_id' => $_SESSION['user_id'],
             'category_id' => $_POST['category_id'] ?? null
@@ -124,8 +124,8 @@ public function index()
         $data = [
             'titre' => trim($_POST['titre'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'normale',
-            'statut' => $_POST['statut'] ?? 'en_attente',
+            'priorite' => $_POST['priorite'] ?? 'moyenne',
+            'statut' => $_POST['statut'] ?? 'en attente',
             'date_limite' => $_POST['date_limite'] ?? null,
             'category_id' => $_POST['category_id'] ?? null
         ];
@@ -207,4 +207,56 @@ public function trash()
 
     require __DIR__ . '/../views/tasks/trash.php';
 }
+
+    // Restaurer une tâche
+    public function restore()
+    {
+        Auth::requireLogin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id) {
+            header('Location: /mvc/Flight-MVC/public/tasks/trash');
+            exit;
+        }
+
+        $model = new Task();
+
+        if ($model->restore($id, $_SESSION['user_id'])) {
+            (new TaskHistory())->create($id, 'Tâche restaurée');
+        }
+
+        header('Location: /mvc/Flight-MVC/public/tasks/trash');
+        exit;
+    }
+
+    // Supprimer définitivement une tâche
+    public function forceDelete()
+    {
+        Auth::requireLogin();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id) {
+            header('Location: /mvc/Flight-MVC/public/tasks/trash');
+            exit;
+        }
+
+        $model = new Task();
+
+        $model->forceDelete($id, $_SESSION['user_id']);
+
+        header('Location: /mvc/Flight-MVC/public/tasks/trash');
+        exit;
+    }
 }

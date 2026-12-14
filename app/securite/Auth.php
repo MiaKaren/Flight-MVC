@@ -44,7 +44,11 @@ class Auth
     // Vérifier si l'utilisateur est gestionnaire
     public static function isManager()
     {
-        return self::check() && self::role() === 'gestionnaire';
+        return self::check() && in_array(
+            self::role(),
+            ['gestionnaire', 'administrateur'],
+            true
+        );
     }
 
     // Vérifier si l'utilisateur est administrateur
@@ -83,7 +87,10 @@ class Auth
 
         if (!self::hasRole($roles)) {
             http_response_code(403);
-            die("Accès interdit : vous n'avez pas les autorisations nécessaires.");
+        
+            require __DIR__ . '/../views/errors/403.php';
+        
+            exit;
         }
     }
 

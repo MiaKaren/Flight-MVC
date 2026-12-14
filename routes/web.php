@@ -2,42 +2,42 @@
 
 $routes = [
     '/' => [
-        'controller' => 'DashboardController',
+        'controller' => 'ProductController',
         'method' => 'index'
     ],
-    
+
 
     '/login' => [
         'controller' => 'AuthController',
         'method' => 'login'
     ],
     '/forgot-password' => ['controller' => 'AuthController', 'method' => 'forgotPassword'],
-'/reset-password' => ['controller' => 'AuthController', 'method' => 'resetPassword'],
-'/send-reset-link' => ['controller' => 'AuthController', 'method' => 'sendResetLink'],
+    '/reset-password' => ['controller' => 'AuthController', 'method' => 'resetPassword'],
+    '/send-reset-link' => ['controller' => 'AuthController', 'method' => 'sendResetLink'],
 
     '/register' => [
         'controller' => 'AuthController',
         'method' => 'register'
     ],
     '/administration' => [
-    'controller' => 'AdministrationController',
-    'method' => 'index'
-],
+        'controller' => 'AdministrationController',
+        'method' => 'index'
+    ],
 
-'/administration/changer-role' => [
-    'controller' => 'AdministrationController',
-    'method' => 'changerRole'
-],
+    '/administration/changer-role' => [
+        'controller' => 'AdministrationController',
+        'method' => 'changerRole'
+    ],
 
-'/administration/changer-statut' => [
-    'controller' => 'AdministrationController',
-    'method' => 'changerStatut'
-],
+    '/administration/changer-statut' => [
+        'controller' => 'AdministrationController',
+        'method' => 'changerStatut'
+    ],
 
-'/profile/change-password' => [
-    'controller' => 'ProfileController',
-    'method' => 'changePassword'
-],
+    '/profile/change-password' => [
+        'controller' => 'ProfileController',
+        'method' => 'changePassword'
+    ],
 
     '/logout' => [
         'controller' => 'AuthController',
@@ -74,13 +74,25 @@ $routes = [
         'controller' => 'TaskController',
         'method' => 'delete'
     ],
+
+    '/tasks/restore' => [
+        'controller' => 'TaskController',
+        'method' => 'restore'
+    ],
+
+    '/tasks/force-delete' => [
+        'controller' => 'TaskController',
+        'method' => 'forceDelete'
+    ],
+
     '/tasks/trash' => ['controller' => 'TaskController', 'method' => 'trash'],
 
     '/profile' => [
         'controller' => 'ProfileController',
         'method' => 'index'
-    ],'/profile/update' => ['controller' => 'ProfileController', 'method' => 'update'],
-    
+    ],
+    '/profile/update' => ['controller' => 'ProfileController', 'method' => 'update'],
+
     // Gestion des clients
     '/clients' => [
         'controller' => 'ClientController',
@@ -112,6 +124,10 @@ $routes = [
         'controller' => 'ProductController',
         'method' => 'index'
     ],
+    '/products/show' => [
+        'controller' => 'ProductController',
+        'method' => 'show'
+    ],
 
     '/products/create' => [
         'controller' => 'ProductController',
@@ -133,6 +149,63 @@ $routes = [
         'method' => 'delete'
     ],
 
+    // Gestion des catégories de vêtements
+    '/product-categories' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'index'
+    ],
+
+    '/product-categories/create' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'create'
+    ],
+
+    '/product-categories/store' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'store'
+    ],
+
+    '/product-categories/edit' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'edit'
+    ],
+
+    '/product-categories/update' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'update'
+    ],
+
+    '/product-categories/delete' => [
+        'controller' => 'ProductCategoryController',
+        'method' => 'delete'
+    ],
+
+        // Catalogue administratif des vêtements
+    '/admin/products' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'index'
+    ],
+
+    '/admin/products/create' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'create'
+    ],
+
+    '/admin/products/store' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'store'
+    ],
+
+    '/admin/products/edit' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'edit'
+    ],
+
+    '/admin/products/update' => [
+        'controller' => 'ProductAdminController',
+        'method' => 'update'
+    ],
+    
     // Gestion des commandes
     '/orders' => [
         'controller' => 'OrderController',
@@ -152,5 +225,38 @@ $routes = [
     '/orders/status' => [
         'controller' => 'OrderController',
         'method' => 'updateStatus'
+    ],
+    '/orders/show' => [
+        'controller' => 'OrderController',
+        'method' => 'show'
+    ],
+    '/orders/manage' => [
+    'controller' => 'OrderController',
+    'method' => 'manage'
+],
+    // Gestion du panier
+    '/cart' => [
+        'controller' => 'CartController',
+        'method' => 'index'
+    ],
+
+    '/cart/add' => [
+        'controller' => 'CartController',
+        'method' => 'add'
+    ],
+
+    '/cart/update' => [
+        'controller' => 'CartController',
+        'method' => 'update'
+    ],
+
+    '/cart/remove' => [
+        'controller' => 'CartController',
+        'method' => 'remove'
+    ],
+
+    '/cart/clear' => [
+        'controller' => 'CartController',
+        'method' => 'clear'
     ],
 ];
