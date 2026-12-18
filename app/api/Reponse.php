@@ -46,6 +46,12 @@ class Reponse
         self::json($reponse, $statut);
     }
 
+    public static function sansContenu(): void
+    {
+        http_response_code(204);
+        exit;
+    }
+
     public static function introuvable(
         string $message = 'Ressource introuvable'
     ): void {

@@ -185,8 +185,8 @@ $id = filter_var(
     // POST /api/v1/commandes
     public function store(): void
     {
-        $this->verifierCsrfApi();
         $this->verifierGestionnaire();
+        $this->verifierCsrfApi();
 
         $data = $this->lireJson();
 
@@ -202,6 +202,12 @@ $id = filter_var(
         try {
             $id = $this->commande->creer($data);
 
+            header(
+                'Location: /mvc/Flight-MVC/public/api/v1/commandes/' . (int) $id,
+                true,
+                201
+            );
+
             Reponse::succes(
                 'Commande créée.',
                 ['id' => $id],
@@ -216,8 +222,8 @@ $id = filter_var(
     // PUT /api/v1/commandes/{id}
  public function update(): void
 {
-        $this->verifierCsrfApi();
-    $this->verifierGestionnaire();
+        $this->verifierGestionnaire();
+    $this->verifierCsrfApi();
 
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -272,8 +278,8 @@ $id = filter_var(
     // DELETE /api/v1/commandes/{id}
     public function destroy(): void
 {
-        $this->verifierCsrfApi();
-    $this->verifierGestionnaire();
+        $this->verifierGestionnaire();
+    $this->verifierCsrfApi();
 
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -298,6 +304,6 @@ $id = filter_var(
         Reponse::erreur('Suppression impossible.', 500);
     }
 
-    Reponse::succes('Commande supprimée.');
+    Reponse::sansContenu();
 }
 }
