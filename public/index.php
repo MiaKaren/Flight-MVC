@@ -32,16 +32,22 @@ if (strpos($route, '/api/') === 0) {
 
     $method = $_SERVER['REQUEST_METHOD'];
 
-    if (!isset($routesApi[$method][$route])) {
-        Reponse::erreur('Route API introuvable ou méthode non autorisée.', 404);
+    // Gestion des routes avec identifiant
+    if (preg_match('#^/api/v1/commandes/([0-9]+)$#', $route, $matches)) {
+        $_GET['id'] = $matches[1];
+        $route = '/api/v1/commandes/{id}';
     }
 
-    $controllerName = 'CommandeController';
+    if (!isset($routesApi[$method][$route])) {
+        Reponse::erreur(
+            'Route API introuvable ou méthode non autorisée.',
+            404
+        );
+    }
 
-    require_once __DIR__ . '/../app/controllers/' . $controllerName . '.php';
+    require_once __DIR__ . '/../app/controllers/CommandeController.php';
 
-    $controller = new $controllerName();
-
+    $controller = new CommandeController();
     $methodName = $routesApi[$method][$route]['method'];
 
     if (!method_exists($controller, $methodName)) {
@@ -60,49 +66,25 @@ if (strpos($route, '/api/') === 0) {
 
 require_once __DIR__ . '/../routes/web.php';
 
-if (!isset($routes[$route])) {
+$method = $_SERVER['REQUEST_METHOD'];
+
+if (!isset($routes[$method][$route])) {
     http_response_code(404);
-    require __DIR__ . '/../app/views/errors/404.php';
-    exit;
+    exit('Page introuvable.');
 }
 
-$routesPubliques = [
-    '/',
-    '/login',
-    '/register',
-    '/forgot-password',
-    '/reset-password',
-    '/send-reset-link',
-    '/products',
-    '/products/show'
-];
+$routeConfig = $routes[$method][$route];
 
-if (!in_array($route, $routesPubliques, true)) {
-    Auth::requireLogin();
-}
+$controllerName = $routeConfig['controller'];
+$methodName = $routeConfig['method'];
 
-$controllerName = $routes[$route]['controller'];
-$methodName = $routes[$route]['method'];
-
-$controllerFile = __DIR__ . '/../app/controllers/' . $controllerName . '.php';
-
-if (!file_exists($controllerFile)) {
-    http_response_code(500);
-    exit('Contrôleur introuvable.');
-}
-
-require_once $controllerFile;
-
-if (!class_exists($controllerName)) {
-    http_response_code(500);
-    exit('Classe du contrôleur introuvable.');
-}
+require_once __DIR__ . '/../app/controllers/' . $controllerName . '.php';
 
 $controller = new $controllerName();
 
 if (!method_exists($controller, $methodName)) {
     http_response_code(500);
-    exit('Méthode du contrôleur introuvable.');
+    exit('Méthode introuvable.');
 }
 
 $controller->$methodName();

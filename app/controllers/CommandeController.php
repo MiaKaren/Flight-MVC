@@ -110,8 +110,10 @@ public function index(): void
     {
         $this->verifierConnexion();
 
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
+$id = filter_var(
+    $_GET['id'] ?? null,
+    FILTER_VALIDATE_INT
+);
         if (!$id || $id <= 0) {
             Reponse::erreur('Identifiant invalide.', 400);
         }
