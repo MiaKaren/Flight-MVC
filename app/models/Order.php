@@ -225,4 +225,193 @@ class Order
             ':id' => $orderId
         ]);
     }
+        // Lister les commandes avec filtrage et pagination
+    public function lister(
+        ?string $statut = null,
+        ?int $limite = null,
+        int $decalage = 0
+    ): array {
+        $sql = "SELECT * FROM {$this->table}";
+        $params = [];
+
+        if ($statut !== null) {
+            $sql .= " WHERE status = :status";
+            $params[':status'] = $statut;
+        }
+
+        $sql .= " ORDER BY created_at DESC";
+
+        if ($limite !== null) {
+            $sql .= " LIMIT :limite OFFSET :decalage";
+        }
+
+        $stmt = $this->conn->prepare($sql);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value);
+        }
+
+        if ($limite !== null) {
+            $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+            $stmt->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Compter les commandes
+    public function compter(?string $statut = null): int
+    {
+        $sql = "SELECT COUNT(*) FROM {$this->table}";
+
+        if ($statut !== null) {
+            $sql .= " WHERE status = :status";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute([':status' => $statut]);
+        } else {
+            $stmt = $this->conn->query($sql);
+        }
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    // Trouver une commande
+    public function trouver(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        return $this->getById($id) ?: null;
+    }
+
+    // Valider les données d'une commande
+    public function valider(array $data): array
+    {
+        $erreurs = [];
+
+        $userId = $data['user_id'] ?? null;
+        $montant = $data['montant'] ?? $data['total'] ?? null;
+        $statut = $data['statut'] ?? $data['status'] ?? null;
+        $date = $data['date_cmd'] ?? $data['created_at'] ?? null;
+
+        if (!filter_var($userId, FILTER_VALIDATE_INT) || $userId <= 0) {
+            $erreurs['user_id'] = 'Identifiant utilisateur invalide.';
+        }
+
+        if (
+            filter_var($montant, FILTER_VALIDATE_INT) === false ||
+            $montant < 0
+        ) {
+            $erreurs['montant'] = 'Un entier positif ou nul est attendu.';
+        }
+
+        $statutsAutorises = [
+            'draft',
+            'validated',
+            'delivered',
+            'cancelled'
+        ];
+
+        if (!in_array($statut, $statutsAutorises, true)) {
+            $erreurs['statut'] = 'Statut invalide.';
+        }
+
+        $dateValide = is_string($date)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)
+            && DateTime::createFromFormat('!Y-m-d', $date)
+                ->format('Y-m-d') === $date;
+
+        if (!$dateValide) {
+            $erreurs['date_cmd'] = 'Format AAAA-MM-JJ attendu.';
+        }
+
+        return [
+            'valide' => empty($erreurs),
+            'erreurs' => $erreurs
+        ];
+    }
+
+    // Créer une commande
+    public function creer(array $data): int
+    {
+        $validation = $this->valider($data);
+
+        if (!$validation['valide']) {
+            throw new InvalidArgumentException(
+                json_encode($validation['erreurs'])
+            );
+        }
+
+        $numero = $data['numero'] ?? (
+            'API-' . date('YmdHis') . '-' . bin2hex(random_bytes(3))
+        );
+
+        $stmt = $this->conn->prepare(
+            "INSERT INTO {$this->table}
+            (numero, user_id, status, total, created_at, updated_at)
+            VALUES
+            (:numero, :user_id, :status, :total, :date, CURRENT_TIMESTAMP)"
+        );
+
+        $stmt->execute([
+            ':numero' => $numero,
+            ':user_id' => $data['user_id'],
+            ':status' => $data['statut'] ?? $data['status'],
+            ':total' => $data['montant'] ?? $data['total'],
+            ':date' => $data['date_cmd'] ?? $data['created_at']
+        ]);
+
+        return (int) $this->conn->lastInsertId();
+    }
+
+    // Modifier une commande
+    public function modifier(int $id, array $data): bool
+    {
+        if ($id <= 0) {
+            return false;
+        }
+
+        $validation = $this->valider($data);
+
+        if (!$validation['valide']) {
+            return false;
+        }
+
+        $stmt = $this->conn->prepare(
+            "UPDATE {$this->table}
+             SET user_id = :user_id,
+                 status = :status,
+                 total = :total,
+                 created_at = :date,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id"
+        );
+
+        $stmt->execute([
+            ':user_id' => $data['user_id'],
+            ':status' => $data['statut'] ?? $data['status'],
+            ':total' => $data['montant'] ?? $data['total'],
+            ':date' => $data['date_cmd'] ?? $data['created_at'],
+            ':id' => $id
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    // Supprimer une commande
+    public function supprimer(int $id): bool
+    {
+        if ($id <= 0 || !$this->trouver($id)) {
+            return false;
+        }
+
+        $stmt = $this->conn->prepare(
+            "DELETE FROM {$this->table} WHERE id = :id"
+        );
+
+        return $stmt->execute([':id' => $id]);
+    }
 }
