@@ -18,7 +18,7 @@ class CommandeController
     private function verifierConnexion(): void
     {
         if (!Auth::check()) {
-            Reponse::erreur('Authentification requise.', 401);
+            Reponse::nonAutorise();
         }
     }
 
@@ -28,7 +28,7 @@ class CommandeController
         $this->verifierConnexion();
 
         if (!Auth::isManager()) {
-            Reponse::erreur('Accès interdit.', 403);
+            Reponse::interdit();
         }
     }
 
@@ -95,8 +95,7 @@ public function index(): void
         $commandes = array_slice($commandes, $decalage);
     }
 
-    Reponse::json([
-        'success' => true,
+    Reponse::succes('Liste des commandes récupérée.', [
         'total' => $total,
         'commandes' => array_map(
             [CommandePresenter::class, 'presenter'],
@@ -131,10 +130,10 @@ $id = filter_var(
             Reponse::erreur('Accès interdit à cette commande.', 403);
         }
 
-        Reponse::json([
-            'success' => true,
-            'commande' => CommandePresenter::presenter($commande)
-        ]);
+        Reponse::succes(
+            'Commande récupérée.',
+            CommandePresenter::presenter($commande)
+        );
     }
 
     // POST /api/v1/commandes
@@ -147,20 +146,20 @@ $id = filter_var(
         $validation = $this->commande->valider($data);
 
         if (!$validation['valide']) {
-            Reponse::json([
-                'success' => false,
-                'erreurs' => $validation['erreurs']
-            ], 422);
+            Reponse::validation(
+                'Les données de la commande sont invalides.',
+                $validation['erreurs']
+            );
         }
 
         try {
             $id = $this->commande->creer($data);
 
-            Reponse::json([
-                'success' => true,
-                'message' => 'Commande créée.',
-                'id' => $id
-            ], 201);
+            Reponse::succes(
+                'Commande créée.',
+                ['id' => $id],
+                201
+            );
 
         } catch (Throwable $e) {
             Reponse::erreur('Impossible de créer la commande.', 500);
@@ -172,7 +171,7 @@ $id = filter_var(
 {
     $this->verifierGestionnaire();
 
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
     if (!$id || $id <= 0) {
         Reponse::erreur('Identifiant invalide.', 400);
@@ -217,17 +216,14 @@ $id = filter_var(
         );
     }
 
-    Reponse::json([
-        'success' => true,
-        'message' => 'Statut de la commande modifié.'
-    ]);
+    Reponse::succes('Statut de la commande modifié.');
 }
     // DELETE /api/v1/commandes/{id}
     public function destroy(): void
 {
     $this->verifierGestionnaire();
 
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
     if (!$id || $id <= 0) {
         Reponse::erreur('Identifiant invalide.', 400);
@@ -250,9 +246,6 @@ $id = filter_var(
         Reponse::erreur('Suppression impossible.', 500);
     }
 
-    Reponse::json([
-        'success' => true,
-        'message' => 'Commande supprimée.'
-    ]);
+    Reponse::succes('Commande supprimée.');
 }
 }
