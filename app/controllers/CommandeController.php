@@ -33,17 +33,26 @@ class CommandeController
     }
 
     // Lire les données JSON reçues
-    private function lireJson(): array
-    {
-        $contenu = file_get_contents('php://input');
-        $data = json_decode($contenu, true);
+  private function lireJson(): array
+{
+    $contenu = file_get_contents('php://input');
 
-        if (!is_array($data)) {
-            Reponse::erreur('Corps JSON invalide.', 400);
-        }
-
-        return $data;
+    if ($contenu === false || trim($contenu) === '') {
+        Reponse::erreur('Le corps de la requête est vide.', 400);
     }
+
+    try {
+        $data = json_decode($contenu, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        Reponse::erreur('Format JSON invalide.', 400);
+    }
+
+    if (!is_array($data)) {
+        Reponse::erreur('Les données JSON doivent être un objet.', 400);
+    }
+
+    return $data;
+}
 
 public function index(): void
 {
@@ -157,63 +166,91 @@ public function index(): void
     }
 
     // PUT /api/v1/commandes/{id}
-    public function update(): void
-    {
-        $this->verifierGestionnaire();
+ public function update(): void
+{
+    $this->verifierGestionnaire();
 
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id || $id <= 0) {
-            Reponse::erreur('Identifiant invalide.', 400);
-        }
-
-        if (!$this->commande->trouver($id)) {
-            Reponse::introuvable('Commande introuvable.');
-        }
-
-        $data = $this->lireJson();
-
-        $validation = $this->commande->valider($data);
-
-        if (!$validation['valide']) {
-            Reponse::json([
-                'success' => false,
-                'erreurs' => $validation['erreurs']
-            ], 422);
-        }
-
-        if (!$this->commande->modifier($id, $data)) {
-            Reponse::erreur('Modification impossible.', 400);
-        }
-
-        Reponse::json([
-            'success' => true,
-            'message' => 'Commande modifiée.'
-        ]);
+    if (!$id || $id <= 0) {
+        Reponse::erreur('Identifiant invalide.', 400);
     }
 
+    $commande = $this->commande->trouver($id);
+
+    if (!$commande) {
+        Reponse::introuvable('Commande introuvable.');
+    }
+
+    $data = $this->lireJson();
+
+    if (
+        !isset($data['statut']) ||
+        !is_string($data['statut'])
+    ) {
+        Reponse::erreur('Le nouveau statut est obligatoire.', 400);
+    }
+
+    $statutsAutorises = [
+        'draft',
+        'validated',
+        'delivered',
+        'cancelled'
+    ];
+
+    if (!in_array($data['statut'], $statutsAutorises, true)) {
+        Reponse::erreur('Statut invalide.', 422);
+    }
+
+    $modifie = $this->commande->updateStatus(
+        $id,
+        $data['statut'],
+        $_SESSION['user_id']
+    );
+
+    if (!$modifie) {
+        Reponse::erreur(
+            'Modification impossible : transition de statut non autorisée.',
+            422
+        );
+    }
+
+    Reponse::json([
+        'success' => true,
+        'message' => 'Statut de la commande modifié.'
+    ]);
+}
     // DELETE /api/v1/commandes/{id}
     public function destroy(): void
-    {
-        $this->verifierGestionnaire();
+{
+    $this->verifierGestionnaire();
 
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id || $id <= 0) {
-            Reponse::erreur('Identifiant invalide.', 400);
-        }
-
-        if (!$this->commande->trouver($id)) {
-            Reponse::introuvable('Commande introuvable.');
-        }
-
-        if (!$this->commande->supprimer($id)) {
-            Reponse::erreur('Suppression impossible.', 400);
-        }
-
-        Reponse::json([
-            'success' => true,
-            'message' => 'Commande supprimée.'
-        ]);
+    if (!$id || $id <= 0) {
+        Reponse::erreur('Identifiant invalide.', 400);
     }
+
+    $commande = $this->commande->trouver($id);
+
+    if (!$commande) {
+        Reponse::introuvable('Commande introuvable.');
+    }
+
+    if ($commande['status'] !== 'draft') {
+        Reponse::erreur(
+            'Seules les commandes en brouillon peuvent être supprimées.',
+            422
+        );
+    }
+
+    if (!$this->commande->supprimer($id)) {
+        Reponse::erreur('Suppression impossible.', 500);
+    }
+
+    Reponse::json([
+        'success' => true,
+        'message' => 'Commande supprimée.'
+    ]);
+}
 }
