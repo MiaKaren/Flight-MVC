@@ -56,6 +56,22 @@ class CommandeController
         ]);
     }
 
+    // Vérifier que la requête contient du JSON
+    private function verifierTypeContenu(): void
+    {
+        $type = $_SERVER['CONTENT_TYPE'] ?? '';
+
+        if (
+            !is_string($type) ||
+            !preg_match('/^\\s*application\\/json\\s*(?:;|$)/i', $type)
+        ) {
+            Reponse::erreur(
+                'Le Content-Type doit être application/json.',
+                415
+            );
+        }
+    }
+
     // Lire les données JSON reçues
     private function lireJson(): array
     {
@@ -188,6 +204,7 @@ $id = filter_var(
         $this->verifierGestionnaire();
         $this->verifierCsrfApi();
 
+        $this->verifierTypeContenu();
         $data = $this->lireJson();
 
         $validation = $this->commande->valider($data);
