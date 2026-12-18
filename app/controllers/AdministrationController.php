@@ -5,7 +5,6 @@ require_once __DIR__ . '/../securite/Auth.php';
 
 class AdministrationController
 {
-    // Afficher les utilisateurs
     public function index()
     {
         Auth::requireAdmin();
@@ -15,7 +14,6 @@ class AdministrationController
         require __DIR__ . '/../views/administration/index.php';
     }
 
-    // Modifier le rôle d'un utilisateur
     public function changerRole()
     {
         Auth::requireAdmin();
@@ -24,6 +22,8 @@ class AdministrationController
             http_response_code(405);
             exit('Méthode non autorisée.');
         }
+
+        Auth::requireValidCsrf();
 
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $role = $_POST['role'] ?? '';
@@ -34,20 +34,24 @@ class AdministrationController
             'administrateur'
         ];
 
-        if (!$id || !in_array($role, $rolesAutorises, true)) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Informations invalides.'));
+        if (!$id || $id < 1 || !is_string($role) ||
+            !in_array($role, $rolesAutorises, true)) {
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Informations invalides.'));
             exit;
         }
 
         if ((int) $id === (int) $_SESSION['user_id']) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Vous ne pouvez pas modifier votre propre rôle.'));
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Vous ne pouvez pas modifier votre propre rôle.'));
             exit;
         }
 
         $userModel = new User();
 
         if (!$userModel->findById($id)) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Utilisateur introuvable.'));
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Utilisateur introuvable.'));
             exit;
         }
 
@@ -59,11 +63,11 @@ class AdministrationController
 
         $type = $ok ? 'success' : 'error';
 
-        header('Location: /mvc/Flight-MVC/public/administration?' . $type . '=' . urlencode($message));
+        header('Location: /mvc/Flight-MVC/public/administration?' .
+            $type . '=' . urlencode($message));
         exit;
     }
 
-    // Activer ou désactiver un compte
     public function changerStatut()
     {
         Auth::requireAdmin();
@@ -73,23 +77,28 @@ class AdministrationController
             exit('Méthode non autorisée.');
         }
 
+        Auth::requireValidCsrf();
+
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $statut = filter_var($_POST['is_active'] ?? null, FILTER_VALIDATE_INT);
 
-        if (!$id || !in_array($statut, [0, 1], true)) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Informations invalides.'));
+        if (!$id || $id < 1 || !in_array($statut, [0, 1], true)) {
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Informations invalides.'));
             exit;
         }
 
         if ((int) $id === (int) $_SESSION['user_id']) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Vous ne pouvez pas désactiver votre propre compte.'));
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Vous ne pouvez pas désactiver votre propre compte.'));
             exit;
         }
 
         $userModel = new User();
 
         if (!$userModel->findById($id)) {
-            header('Location: /mvc/Flight-MVC/public/administration?error=' . urlencode('Utilisateur introuvable.'));
+            header('Location: /mvc/Flight-MVC/public/administration?error=' .
+                urlencode('Utilisateur introuvable.'));
             exit;
         }
 
@@ -101,7 +110,8 @@ class AdministrationController
 
         $type = $ok ? 'success' : 'error';
 
-        header('Location: /mvc/Flight-MVC/public/administration?' . $type . '=' . urlencode($message));
+        header('Location: /mvc/Flight-MVC/public/administration?' .
+            $type . '=' . urlencode($message));
         exit;
     }
 }

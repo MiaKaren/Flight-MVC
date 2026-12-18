@@ -5,7 +5,6 @@ require_once __DIR__ . '/../securite/Auth.php';
 
 class ClientController
 {
-    // Afficher les clients
     public function index()
     {
         Auth::requireRole([
@@ -19,9 +18,7 @@ class ClientController
         $sort = $_GET['sort'] ?? 'nom';
         $dir = $_GET['dir'] ?? 'ASC';
 
-        $model = new Client();
-
-        $result = $model->paginate($q, $page, 10, $sort, $dir);
+        $result = (new Client())->paginate($q, $page, 10, $sort, $dir);
 
         $items = $result['items'];
         $total = $result['total'];
@@ -31,7 +28,6 @@ class ClientController
         require __DIR__ . '/../views/clients/index.php';
     }
 
-    // Formulaire d'ajout
     public function create()
     {
         Auth::requireManager();
@@ -41,13 +37,11 @@ class ClientController
         require __DIR__ . '/../views/clients/form.php';
     }
 
-    // Formulaire de modification
     public function edit()
     {
         Auth::requireManager();
 
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
         $client = $id ? (new Client())->find($id) : false;
 
         if (!$client) {
@@ -58,7 +52,6 @@ class ClientController
         require __DIR__ . '/../views/clients/form.php';
     }
 
-    // Enregistrer un client
     public function save()
     {
         Auth::requireManager();
@@ -68,23 +61,48 @@ class ClientController
             exit('Méthode non autorisée.');
         }
 
+        Auth::requireValidCsrf();
+
+        $nom = $_POST['nom'] ?? '';
+        $prenom = $_POST['prenom'] ?? '';
+        $email = $_POST['email'] ?? '';
+        $telephone = $_POST['telephone'] ?? '';
+        $adresse = $_POST['adresse'] ?? '';
+
+        if (
+            !is_string($nom) ||
+            !is_string($prenom) ||
+            !is_string($email) ||
+            !is_string($telephone) ||
+            !is_string($adresse)
+        ) {
+            http_response_code(400);
+            exit('Informations invalides.');
+        }
+
         $data = [
-            'nom' => trim($_POST['nom'] ?? ''),
-            'prenom' => trim($_POST['prenom'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'telephone' => trim($_POST['telephone'] ?? ''),
-            'adresse' => trim($_POST['adresse'] ?? '')
+            'nom' => trim($nom),
+            'prenom' => trim($prenom),
+            'email' => trim($email),
+            'telephone' => trim($telephone),
+            'adresse' => trim($adresse)
         ];
 
         if (
             $data['nom'] === '' ||
             !filter_var($data['email'], FILTER_VALIDATE_EMAIL)
         ) {
-            header('Location: /mvc/Flight-MVC/public/clients?error=Informations invalides');
+            header('Location: /mvc/Flight-MVC/public/clients?error=' .
+                urlencode('Informations invalides.'));
             exit;
         }
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if (isset($_POST['id']) && $_POST['id'] !== '' && (!$id || $id < 1)) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
+        }
 
         try {
             $ok = (new Client())->save($data, $id ?: null);
@@ -98,11 +116,11 @@ class ClientController
 
         $type = $ok ? 'success' : 'error';
 
-        header('Location: /mvc/Flight-MVC/public/clients?' . $type . '=' . urlencode($message));
+        header('Location: /mvc/Flight-MVC/public/clients?' .
+            $type . '=' . urlencode($message));
         exit;
     }
 
-    // Supprimer un client
     public function delete()
     {
         Auth::requireManager();
@@ -112,10 +130,13 @@ class ClientController
             exit('Méthode non autorisée.');
         }
 
+        Auth::requireValidCsrf();
+
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id) {
-            header('Location: /mvc/Flight-MVC/public/clients?error=Identifiant invalide');
+        if (!$id || $id < 1) {
+            header('Location: /mvc/Flight-MVC/public/clients?error=' .
+                urlencode('Identifiant invalide.'));
             exit;
         }
 
@@ -131,7 +152,8 @@ class ClientController
 
         $type = $ok ? 'success' : 'error';
 
-        header('Location: /mvc/Flight-MVC/public/clients?' . $type . '=' . urlencode($message));
+        header('Location: /mvc/Flight-MVC/public/clients?' .
+            $type . '=' . urlencode($message));
         exit;
     }
 }

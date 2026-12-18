@@ -1,24 +1,22 @@
 <?php
 
 require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../securite/Auth.php';
 
 class ProfileController
 {
-    private function checkAuth()
-    {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /mvc/Flight-MVC/public/login');
-            exit;
-        }
-    }
-
     // Afficher le profil
     public function index()
     {
-        $this->checkAuth();
+        Auth::requireLogin();
 
         $userModel = new User();
         $user = $userModel->findById($_SESSION['user_id']);
+
+        if (!$user) {
+            http_response_code(404);
+            exit("Utilisateur introuvable.");
+        }
 
         require __DIR__ . '/../views/profile/index.php';
     }
@@ -26,12 +24,14 @@ class ProfileController
     // Modifier les informations personnelles
     public function update()
     {
-        $this->checkAuth();
+        Auth::requireLogin();
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: /mvc/Flight-MVC/public/profile');
             exit;
         }
+
+        Auth::requireValidCsrf();
 
         $nom = trim($_POST['nom'] ?? '');
         $prenom = trim($_POST['prenom'] ?? '');
@@ -67,6 +67,7 @@ class ProfileController
         // Vérifier le mot de passe si l'adresse email change
         if ($email !== $user['email']) {
             if (
+                !is_string($password) ||
                 $password === '' ||
                 !$userModel->verifyPassword($_SESSION['user_id'], $password)
             ) {
@@ -101,51 +102,63 @@ class ProfileController
 
     // Changer le mot de passe
     public function changePassword()
-{
-    $this->checkAuth();
+    {
+        Auth::requireLogin();
 
-    // Afficher le formulaire si la méthode est GET
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            require __DIR__ . '/../views/profile/change-password.php';
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: /mvc/Flight-MVC/public/profile');
+            exit;
+        }
+
+        Auth::requireValidCsrf();
+
+        $oldPassword = $_POST['ancien_mot_de_passe'] ?? '';
+        $newPassword = $_POST['nouveau_mot_de_passe'] ?? '';
+        $confirmPassword = $_POST['confirmation_mot_de_passe'] ?? '';
+
+        $userModel = new User();
+
+        if (
+            !is_string($oldPassword) ||
+            !$userModel->verifyPassword($_SESSION['user_id'], $oldPassword)
+        ) {
+            $error = "Votre ancien mot de passe est incorrect.";
+            require __DIR__ . '/../views/profile/change-password.php';
+            return;
+        }
+
+        if (
+            !is_string($newPassword) ||
+            strlen($newPassword) < 8 ||
+            !preg_match('/[a-z]/', $newPassword) ||
+            !preg_match('/[A-Z]/', $newPassword) ||
+            !preg_match('/[0-9]/', $newPassword) ||
+            !preg_match('/[^a-zA-Z0-9]/', $newPassword)
+        ) {
+            $error = "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
+            require __DIR__ . '/../views/profile/change-password.php';
+            return;
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            $error = "Les deux mots de passe ne correspondent pas.";
+            require __DIR__ . '/../views/profile/change-password.php';
+            return;
+        }
+
+        if ($userModel->updatePassword($_SESSION['user_id'], $newPassword)) {
+            $_SESSION['profile_success'] = "Votre mot de passe a été modifié.";
+
+            header('Location: /mvc/Flight-MVC/public/profile');
+            exit;
+        }
+
+        $error = "Impossible de modifier le mot de passe.";
         require __DIR__ . '/../views/profile/change-password.php';
-        return;
     }
-
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header('Location: /mvc/Flight-MVC/public/profile');
-        exit;
-    }
-
-    $oldPassword = $_POST['ancien_mot_de_passe'] ?? '';
-    $newPassword = $_POST['nouveau_mot_de_passe'] ?? '';
-    $confirmPassword = $_POST['confirmation_mot_de_passe'] ?? '';
-
-    $userModel = new User();
-
-    if (!$userModel->verifyPassword($_SESSION['user_id'], $oldPassword)) {
-        $error = "Votre ancien mot de passe est incorrect.";
-        require __DIR__ . '/../views/profile/change-password.php';
-        return;
-    }
-
-    if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{8,}$/', $newPassword)) {
-        $error = "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
-        require __DIR__ . '/../views/profile/change-password.php';
-        return;
-    }
-
-    if ($newPassword !== $confirmPassword) {
-        $error = "Les deux mots de passe ne correspondent pas.";
-        require __DIR__ . '/../views/profile/change-password.php';
-        return;
-    }
-
-    if ($userModel->updatePassword($_SESSION['user_id'], $newPassword)) {
-        $_SESSION['profile_success'] = "Votre mot de passe a été modifié.";
-        header('Location: /mvc/Flight-MVC/public/profile');
-        exit;
-    }
-
-    $error = "Impossible de modifier le mot de passe.";
-    require __DIR__ . '/../views/profile/change-password.php';
-}
 }

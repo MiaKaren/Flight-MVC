@@ -23,8 +23,12 @@ require_once __DIR__ . '/../../securite/Auth.php';
         <a href="/mvc/Flight-MVC/public/">Accueil</a>
         <a href="/mvc/Flight-MVC/public/products">Boutique</a>
         <a href="/mvc/Flight-MVC/public/cart">Mon panier</a>
-        <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
-    </nav>
+<form action="/mvc/Flight-MVC/public/logout" method="POST" style="display: inline;">
+    <?= Auth::csrfField() ?>
+    <button type="submit" class="btn-logout">
+        Déconnexion
+    </button>
+</form>    </nav>
 </header>
 
 <section class="section">

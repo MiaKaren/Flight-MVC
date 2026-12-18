@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../../securite/Auth.php';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -31,8 +35,12 @@
 
     <?php if ($isLoggedIn): ?>
         <a href="/mvc/Flight-MVC/public/cart">Mon panier</a>
-        <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
-    <?php else: ?>
+<form action="/mvc/Flight-MVC/public/logout" method="POST" style="display: inline;">
+    <?= Auth::csrfField() ?>
+    <button type="submit" class="btn-logout">
+        Déconnexion
+    </button>
+</form>    <?php else: ?>
         <a href="/mvc/Flight-MVC/public/login">Connexion</a>
         <a href="/mvc/Flight-MVC/public/register">Inscription</a>
     <?php endif; ?>

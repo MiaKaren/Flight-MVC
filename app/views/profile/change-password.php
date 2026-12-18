@@ -1,3 +1,8 @@
+
+<?php
+require_once __DIR__ . '/../../securite/Auth.php';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,11 +19,13 @@
 
     <?php if (!empty($error)): ?>
         <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+            <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
         </p>
     <?php endif; ?>
 
     <form action="/mvc/Flight-MVC/public/profile/change-password" method="POST">
+
+        <?= Auth::csrfField() ?>
 
         <div class="form-group">
             <label for="ancien_mot_de_passe">Ancien mot de passe</label>

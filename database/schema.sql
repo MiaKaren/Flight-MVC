@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 -- =====================================================
--- COMMANDES
+-- Cà"anOMMANDES
 -- =====================================================
 
 CREATE TABLE IF NOT EXISTS orders (

@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../../securite/Auth.php';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,12 +16,16 @@
 
     <header class="page-header">
         <h1>Mes tâches</h1>
-        <p>Bienvenue, <?= htmlspecialchars($_SESSION['user_name']) ?> !</p>
+        <p>Bienvenue, <?= htmlspecialchars($_SESSION['user_name'] ?? '', ENT_QUOTES, 'UTF-8') ?> !</p>
 
         <nav>
             <a href="/mvc/Flight-MVC/public/">Tableau de bord</a>
             <a href="/mvc/Flight-MVC/public/profile">Mon profil</a>
-            <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
+
+            <form action="/mvc/Flight-MVC/public/logout" method="POST" style="display: inline;">
+                <?= Auth::csrfField() ?>
+                <button type="submit" class="btn-logout">Déconnexion</button>
+            </form>
         </nav>
     </header>
 
@@ -47,26 +55,22 @@
 
                         <div class="task-info">
 
-                            <h3>
-                                <?= htmlspecialchars($task['titre']) ?>
-                            </h3>
+                            <h3><?= htmlspecialchars($task['titre'], ENT_QUOTES, 'UTF-8') ?></h3>
 
-                            <p>
-                                <?= htmlspecialchars($task['description'] ?? '') ?>
-                            </p>
+                            <p><?= htmlspecialchars($task['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
 
                             <span class="badge">
-                                Priorité : <?= htmlspecialchars($task['priorite']) ?>
+                                Priorité : <?= htmlspecialchars($task['priorite'], ENT_QUOTES, 'UTF-8') ?>
                             </span>
 
                             <span class="badge">
-                                Statut : <?= htmlspecialchars($task['statut']) ?>
+                                Statut : <?= htmlspecialchars($task['statut'], ENT_QUOTES, 'UTF-8') ?>
                             </span>
 
                             <?php if (!empty($task['date_limite'])): ?>
                                 <p>
                                     Échéance :
-                                    <?= htmlspecialchars($task['date_limite']) ?>
+                                    <?= htmlspecialchars($task['date_limite'], ENT_QUOTES, 'UTF-8') ?>
                                 </p>
                             <?php endif; ?>
 
@@ -74,7 +78,7 @@
 
                         <div class="task-actions">
 
-                            <a href="/mvc/Flight-MVC/public/tasks/edit?id=<?= $task['id'] ?>">
+                            <a href="/mvc/Flight-MVC/public/tasks/edit?id=<?= (int) $task['id'] ?>">
                                 Modifier
                             </a>
 
@@ -82,8 +86,9 @@
                                   method="POST"
                                   onsubmit="return confirm('Mettre cette tâche à la corbeille ?');">
 
-                                <input type="hidden" name="id"
-                                       value="<?= $task['id'] ?>">
+                                <?= Auth::csrfField() ?>
+
+                                <input type="hidden" name="id" value="<?= (int) $task['id'] ?>">
 
                                 <button type="submit" class="btn-danger">
                                     Supprimer
@@ -103,7 +108,7 @@
 
     </section>
 
-   <a href="/mvc/Flight-MVC/public/tasks/trash">Corbeille</a>
+    <a href="/mvc/Flight-MVC/public/tasks/trash">Corbeille</a>
 
 </div>
 

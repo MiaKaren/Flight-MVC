@@ -7,92 +7,140 @@ require_once __DIR__ . '/../securite/Auth.php';
 
 class TaskController
 {
-    // Vérifier que l'utilisateur est connecté
-    private function checkAuth()
+    private function requirePost()
     {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /mvc/Flight-MVC/public/login');
-            exit;
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Méthode non autorisée.');
         }
+
+        Auth::requireValidCsrf();
     }
 
-    // Afficher les tâches
-    // Afficher les tâches
-public function index()
-{
-    $this->checkAuth();
-
-    $taskModel = new Task();
-
-    if (Auth::isAdmin()) {
-        // L'administrateur voit toutes les tâches
-        $tasks = $taskModel->getAll();
-    } else {
-        // L'utilisateur voit uniquement ses tâches
-        $tasks = $taskModel->getAllByUser($_SESSION['user_id']);
+    private function validTaskData($titre, $description, $priorite, $statut)
+    {
+        return is_string($titre)
+            && is_string($description)
+            && is_string($priorite)
+            && is_string($statut)
+            && trim($titre) !== ''
+            && in_array($priorite, ['basse', 'moyenne', 'haute'], true)
+            && in_array($statut, ['en attente', 'en cours', 'terminée'], true);
     }
 
-    require __DIR__ . '/../views/tasks/index.php';
-}
+    private function validDate($date)
+    {
+        if ($date === null || $date === '') {
+            return true;
+        }
 
-    // Afficher le formulaire d'ajout
+        if (!is_string($date)) {
+            return false;
+        }
+
+        $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+        $errors = DateTime::getLastErrors();
+
+        return $parsed !== false
+            && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
+            && $parsed->format('Y-m-d') === $date;
+    }
+
+    private function validCategory($categoryId, $userId)
+    {
+        if ($categoryId === null || $categoryId === '') {
+            return true;
+        }
+
+        $categoryId = filter_var($categoryId, FILTER_VALIDATE_INT);
+
+        if (!$categoryId || $categoryId < 1) {
+            return false;
+        }
+
+        foreach ((new Category())->getAllByUser($userId) as $category) {
+            if ((int) $category['id'] === (int) $categoryId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function index()
+    {
+        Auth::requireLogin();
+
+        $taskModel = new Task();
+
+        if (Auth::isAdmin()) {
+            $tasks = $taskModel->getAll();
+        } else {
+            $tasks = $taskModel->getAllByUser($_SESSION['user_id']);
+        }
+
+        require __DIR__ . '/../views/tasks/index.php';
+    }
+
     public function create()
     {
-        $this->checkAuth();
+        Auth::requireLogin();
 
-        $categoryModel = new Category();
-        $categories = $categoryModel->getAllByUser($_SESSION['user_id']);
+        $categories = (new Category())->getAllByUser($_SESSION['user_id']);
 
         require __DIR__ . '/../views/tasks/create.php';
     }
 
-    // Enregistrer une nouvelle tâche
     public function store()
     {
-        $this->checkAuth();
+        Auth::requireLogin();
+        $this->requirePost();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mvc/Flight-MVC/public/tasks/create');
-            exit;
+        $titre = $_POST['titre'] ?? '';
+        $description = $_POST['description'] ?? '';
+        $priorite = $_POST['priorite'] ?? 'moyenne';
+        $statut = $_POST['statut'] ?? 'en attente';
+        $dateLimite = $_POST['date_limite'] ?? null;
+        $categoryId = $_POST['category_id'] ?? null;
+
+        if (
+            !$this->validTaskData($titre, $description, $priorite, $statut) ||
+            !$this->validDate($dateLimite) ||
+            !$this->validCategory($categoryId, $_SESSION['user_id'])
+        ) {
+            http_response_code(400);
+            exit('Informations de tâche invalides.');
         }
 
         $data = [
-            'titre' => trim($_POST['titre'] ?? ''),
-            'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'moyenne',
-            'statut' => $_POST['statut'] ?? 'en attente',
-            'date_limite' => $_POST['date_limite'] ?? null,
+            'titre' => trim($titre),
+            'description' => trim($description),
+            'priorite' => $priorite,
+            'statut' => $statut,
+            'date_limite' => $dateLimite ?: null,
             'user_id' => $_SESSION['user_id'],
-            'category_id' => $_POST['category_id'] ?? null
+            'category_id' => $categoryId ?: null
         ];
 
-        if ($data['titre'] === '') {
-            $error = "Le titre est obligatoire.";
-
-            $categoryModel = new Category();
-            $categories = $categoryModel->getAllByUser($_SESSION['user_id']);
-
-            require __DIR__ . '/../views/tasks/create.php';
-            return;
-        }
-
-        $taskModel = new Task();
-
-        if ($taskModel->create($data)) {
+        if ((new Task())->create($data)) {
             header('Location: /mvc/Flight-MVC/public/tasks');
             exit;
         }
 
-        $error = "Impossible d'ajouter la tâche.";
-        require __DIR__ . '/../views/tasks/create.php';
+        http_response_code(500);
+        exit("Impossible d'ajouter la tâche.");
     }
 
-    // Afficher le formulaire de modification
     public function edit()
     {
-        $this->checkAuth();
+        Auth::requireLogin();
 
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id || $id < 1) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
+        }
 
         $taskModel = new Task();
         $task = $taskModel->findById($id, $_SESSION['user_id']);
@@ -103,131 +151,126 @@ public function index()
             return;
         }
 
-        $categoryModel = new Category();
-        $categories = $categoryModel->getAllByUser($_SESSION['user_id']);
+        $categories = (new Category())->getAllByUser($_SESSION['user_id']);
 
         require __DIR__ . '/../views/tasks/edit.php';
     }
 
-    // Enregistrer les modifications
     public function update()
     {
-        $this->checkAuth();
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mvc/Flight-MVC/public/tasks');
-            exit;
-        }
+        Auth::requireLogin();
+        $this->requirePost();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-        $data = [
-            'titre' => trim($_POST['titre'] ?? ''),
-            'description' => trim($_POST['description'] ?? ''),
-            'priorite' => $_POST['priorite'] ?? 'moyenne',
-            'statut' => $_POST['statut'] ?? 'en attente',
-            'date_limite' => $_POST['date_limite'] ?? null,
-            'category_id' => $_POST['category_id'] ?? null
-        ];
+        $titre = $_POST['titre'] ?? '';
+        $description = $_POST['description'] ?? '';
+        $priorite = $_POST['priorite'] ?? 'moyenne';
+        $statut = $_POST['statut'] ?? 'en attente';
+        $dateLimite = $_POST['date_limite'] ?? null;
+        $categoryId = $_POST['category_id'] ?? null;
 
-        if (!$id || $data['titre'] === '') {
-            header('Location: /mvc/Flight-MVC/public/tasks');
-            exit;
+        if (
+            !$id || $id < 1 ||
+            !$this->validTaskData($titre, $description, $priorite, $statut) ||
+            !$this->validDate($dateLimite) ||
+            !$this->validCategory($categoryId, $_SESSION['user_id'])
+        ) {
+            http_response_code(400);
+            exit('Informations de tâche invalides.');
         }
 
         $taskModel = new Task();
-
-        if ($taskModel->update($id, $_SESSION['user_id'], $data)) {
-            $historyModel = new TaskHistory();
-            $historyModel->create($id, 'Tâche modifiée');
-
-            header('Location: /mvc/Flight-MVC/public/tasks');
-            exit;
-        }
-
-        $error = "Impossible de modifier la tâche.";
         $task = $taskModel->findById($id, $_SESSION['user_id']);
 
-        $categoryModel = new Category();
-        $categories = $categoryModel->getAllByUser($_SESSION['user_id']);
+        if (!$task) {
+            http_response_code(404);
+            exit('Tâche introuvable.');
+        }
 
-        require __DIR__ . '/../views/tasks/edit.php';
-    }
+        $data = [
+            'titre' => trim($titre),
+            'description' => trim($description),
+            'priorite' => $priorite,
+            'statut' => $statut,
+            'date_limite' => $dateLimite ?: null,
+            'category_id' => $categoryId ?: null
+        ];
 
-    // Supprimer une tâche (corbeille)
-    public function delete()
-    {
-        $this->checkAuth();
+        if ($taskModel->update($id, $_SESSION['user_id'], $data)) {
+            (new TaskHistory())->create($id, 'Tâche modifiée');
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if (!$id) {
             header('Location: /mvc/Flight-MVC/public/tasks');
             exit;
         }
 
-        $taskModel = new Task();
+        http_response_code(500);
+        exit('Impossible de modifier la tâche.');
+    }
 
-        if ($taskModel->delete($id, $_SESSION['user_id'])) {
-            $historyModel = new TaskHistory();
-            $historyModel->create($id, 'Tâche mise à la corbeille');
+    public function delete()
+    {
+        Auth::requireLogin();
+        $this->requirePost();
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id || $id < 1) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
+        }
+
+        if ((new Task())->delete($id, $_SESSION['user_id'])) {
+            (new TaskHistory())->create($id, 'Tâche mise à la corbeille');
         }
 
         header('Location: /mvc/Flight-MVC/public/tasks');
         exit;
     }
+
     public function show()
-{
-    $this->checkAuth();
-
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-    if (!$id) {
-        header('Location: /mvc/Flight-MVC/public/tasks');
-        exit;
-    }
-
-    $taskModel = new Task();
-    $task = $taskModel->findById($id, $_SESSION['user_id']);
-
-    if (!$task) {
-        http_response_code(404);
-        echo "Tâche introuvable.";
-        exit;
-    }
-
-    require __DIR__ . '/../views/tasks/show.php';
-}
-public function trash()
-{
-    $this->checkAuth();
-
-    $taskModel = new Task();
-    $tasks = $taskModel->getTrash($_SESSION['user_id']);
-
-    require __DIR__ . '/../views/tasks/trash.php';
-}
-
-    // Restaurer une tâche
-    public function restore()
     {
         Auth::requireLogin();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            exit('Méthode non autorisée.');
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id || $id < 1) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
         }
+
+        $task = (new Task())->findById($id, $_SESSION['user_id']);
+
+        if (!$task) {
+            http_response_code(404);
+            exit('Tâche introuvable.');
+        }
+
+        require __DIR__ . '/../views/tasks/show.php';
+    }
+
+    public function trash()
+    {
+        Auth::requireLogin();
+
+        $tasks = (new Task())->getTrash($_SESSION['user_id']);
+
+        require __DIR__ . '/../views/tasks/trash.php';
+    }
+
+    public function restore()
+    {
+        Auth::requireLogin();
+        $this->requirePost();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id) {
-            header('Location: /mvc/Flight-MVC/public/tasks/trash');
-            exit;
+        if (!$id || $id < 1) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
         }
 
-        $model = new Task();
-
-        if ($model->restore($id, $_SESSION['user_id'])) {
+        if ((new Task())->restore($id, $_SESSION['user_id'])) {
             (new TaskHistory())->create($id, 'Tâche restaurée');
         }
 
@@ -235,26 +278,19 @@ public function trash()
         exit;
     }
 
-    // Supprimer définitivement une tâche
     public function forceDelete()
     {
         Auth::requireLogin();
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            exit('Méthode non autorisée.');
-        }
+        $this->requirePost();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id) {
-            header('Location: /mvc/Flight-MVC/public/tasks/trash');
-            exit;
+        if (!$id || $id < 1) {
+            http_response_code(400);
+            exit('Identifiant invalide.');
         }
 
-        $model = new Task();
-
-        $model->forceDelete($id, $_SESSION['user_id']);
+        (new Task())->forceDelete($id, $_SESSION['user_id']);
 
         header('Location: /mvc/Flight-MVC/public/tasks/trash');
         exit;

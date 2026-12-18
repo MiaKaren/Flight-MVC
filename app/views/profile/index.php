@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../securite/Auth.php';
+
 $success = $_SESSION['profile_success'] ?? null;
 unset($_SESSION['profile_success']);
 ?>
@@ -19,13 +21,13 @@ unset($_SESSION['profile_success']);
 
     <?php if (!empty($error)): ?>
         <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+            <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
         </p>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
+            <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
         </p>
     <?php endif; ?>
 
@@ -33,22 +35,24 @@ unset($_SESSION['profile_success']);
 
     <form action="/mvc/Flight-MVC/public/profile/update" method="POST">
 
+        <?= Auth::csrfField() ?>
+
         <div class="form-group">
             <label for="nom">Nom</label>
             <input type="text" id="nom" name="nom"
-                   value="<?= htmlspecialchars($user['nom']) ?>" required>
+                   value="<?= htmlspecialchars($user['nom'], ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group">
             <label for="prenom">Prénom</label>
             <input type="text" id="prenom" name="prenom"
-                   value="<?= htmlspecialchars($user['prenom']) ?>" required>
+                   value="<?= htmlspecialchars($user['prenom'], ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group">
             <label for="email">Adresse e-mail</label>
             <input type="email" id="email" name="email"
-                   value="<?= htmlspecialchars($user['email']) ?>" required>
+                   value="<?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group" id="password-group" hidden>
@@ -83,7 +87,11 @@ unset($_SESSION['profile_success']);
 const emailInput = document.getElementById('email');
 const passwordGroup = document.getElementById('password-group');
 const passwordInput = document.getElementById('mot_de_passe');
-const originalEmail = <?= json_encode($user['email']) ?>;
+
+const originalEmail = <?= json_encode(
+    $user['email'],
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+) ?>;
 
 function checkEmailChange() {
     const changed = emailInput.value.trim() !== originalEmail;

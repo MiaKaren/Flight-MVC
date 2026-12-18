@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../../securite/Auth.php';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -43,8 +46,12 @@
         <a href="/mvc/Flight-MVC/public/tasks/create">Ajouter une tâche</a>
         <a href="/mvc/Flight-MVC/public/tasks/trash">Corbeille</a>
         <a href="/mvc/Flight-MVC/public/profile">Mon profil</a>
-        <a href="/mvc/Flight-MVC/public/logout">Déconnexion</a>
-    </div>
+<form action="/mvc/Flight-MVC/public/logout" method="POST" style="display: inline;">
+    <?= Auth::csrfField() ?>
+    <button type="submit" class="btn-logout">
+        Déconnexion
+    </button>
+</form>    </div>
 
 </div>
 

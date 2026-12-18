@@ -26,7 +26,15 @@ class Auth
             return 'administrateur';
         }
 
-        return $role;
+        $allowedRoles = [
+            'utilisateur',
+            'gestionnaire',
+            'administrateur'
+        ];
+
+        return in_array($role, $allowedRoles, true)
+            ? $role
+            : 'visiteur';
     }
 
     // Vérifier si l'utilisateur est visiteur
@@ -68,7 +76,8 @@ class Auth
             $roles = [$roles];
         }
 
-        return in_array(self::role(), $roles, true);
+        return is_array($roles) &&
+            in_array(self::role(), $roles, true);
     }
 
     // Obliger l'utilisateur à être connecté
@@ -87,9 +96,9 @@ class Auth
 
         if (!self::hasRole($roles)) {
             http_response_code(403);
-        
+
             require __DIR__ . '/../views/errors/403.php';
-        
+
             exit;
         }
     }
@@ -108,7 +117,8 @@ class Auth
             'administrateur'
         ]);
     }
-        // Générer ou récupérer le jeton CSRF
+
+    // Générer ou récupérer le jeton CSRF
     public static function csrfToken()
     {
         if (empty($_SESSION['csrf_token'])) {
