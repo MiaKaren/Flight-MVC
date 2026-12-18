@@ -33,34 +33,35 @@ class CommandeController
     }
 
     // Lire les données JSON reçues
-  private function lireJson(): array
-{
-    $contenu = file_get_contents('php://input');
+    private function lireJson(): array
+    {
+        $contenu = file_get_contents('php://input');
 
-    if ($contenu === false || trim($contenu) === '') {
-        Reponse::erreur('Le corps de la requête est vide.', 400);
+        if ($contenu === false || trim($contenu) === '') {
+            Reponse::erreur('Le corps de la requête est vide.', 400);
+        }
+
+        try {
+            $data = json_decode(
+                $contenu,
+                false,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+        } catch (JsonException $e) {
+            Reponse::erreur('Format JSON invalide.', 400);
+        }
+
+        if (!$data instanceof stdClass) {
+            Reponse::erreur('Les données JSON doivent être un objet.', 400);
+        }
+
+        return (array) $data;
     }
 
-    try {
-        $data = json_decode($contenu, true, 512, JSON_THROW_ON_ERROR);
-    } catch (JsonException $e) {
-        Reponse::erreur('Format JSON invalide.', 400);
-    }
-
-    if (!is_array($data)) {
-        Reponse::erreur('Les données JSON doivent être un objet.', 400);
-    }
-
-    return $data;
-}
-
-public function index(): void
+    public function index(): void
 {
     $this->verifierGestionnaire();
-
-    $statut = $_GET['statut'] ?? null;
-    $limite = isset($_GET['limite']) ? (int) $_GET['limite'] : null;
-    $decalage = isset($_GET['decalage']) ? (int) $_GET['decalage'] : 0;
 
     $statutsAutorises = [
         'draft',
@@ -69,12 +70,37 @@ public function index(): void
         'cancelled'
     ];
 
-    if ($statut !== null && !in_array($statut, $statutsAutorises, true)) {
-        Reponse::erreur('Statut invalide.', 400);
+    $statut = null;
+
+    if (array_key_exists('statut', $_GET)) {
+        if (!is_string($_GET['statut']) || $_GET['statut'] === '') {
+            Reponse::validation('Le filtre statut est invalide.');
+        }
+
+        $statut = $_GET['statut'];
+
+        if (!in_array($statut, $statutsAutorises, true)) {
+            Reponse::validation('Statut invalide.');
+        }
     }
 
-    if (($limite !== null && $limite <= 0) || $decalage < 0) {
-        Reponse::erreur('Pagination invalide.', 400);
+    $limite = null;
+    $decalage = 0;
+
+    if (array_key_exists('limite', $_GET)) {
+        $limite = filter_var($_GET['limite'], FILTER_VALIDATE_INT);
+
+        if ($limite === false || $limite < 1 || $limite > 100) {
+            Reponse::validation('La limite doit être comprise entre 1 et 100.');
+        }
+    }
+
+    if (array_key_exists('decalage', $_GET)) {
+        $decalage = filter_var($_GET['decalage'], FILTER_VALIDATE_INT);
+
+        if ($decalage === false || $decalage < 0) {
+            Reponse::validation('Le décalage doit être un entier positif ou nul.');
+        }
     }
 
     $commandes = $this->commande->getAll();
@@ -86,17 +112,13 @@ public function index(): void
     }
 
     $total = count($commandes);
-
     $commandes = array_values($commandes);
-
-    if ($limite !== null) {
-        $commandes = array_slice($commandes, $decalage, $limite);
-    } elseif ($decalage > 0) {
-        $commandes = array_slice($commandes, $decalage);
-    }
+    $commandes = array_slice($commandes, $decalage, $limite);
 
     Reponse::succes('Liste des commandes récupérée.', [
         'total' => $total,
+        'limite' => $limite,
+        'decalage' => $decalage,
         'commandes' => array_map(
             [CommandePresenter::class, 'presenter'],
             $commandes
@@ -187,10 +209,13 @@ $id = filter_var(
 
     if (
         !isset($data['statut']) ||
-        !is_string($data['statut'])
+        !is_string($data['statut']) ||
+        trim($data['statut']) === ''
     ) {
-        Reponse::erreur('Le nouveau statut est obligatoire.', 400);
+        Reponse::validation('Le nouveau statut est obligatoire.');
     }
+
+    $data['statut'] = trim($data['statut']);
 
     $statutsAutorises = [
         'draft',
