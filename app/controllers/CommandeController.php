@@ -272,6 +272,7 @@ class CommandeController
             Reponse::introuvable('Commande introuvable.');
         }
 
+        $this->verifierTypeContenu();
         $data = $this->lireJson();
 
         if (
