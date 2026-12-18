@@ -32,6 +32,30 @@ class CommandeController
         }
     }
 
+    // Vérifier le jeton CSRF des requêtes API
+    private function verifierCsrfApi(): void
+    {
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+        if (
+            !is_string($token) ||
+            empty($_SESSION['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'], $token)
+        ) {
+            Reponse::erreur('Jeton CSRF invalide ou manquant.', 403);
+        }
+    }
+
+    // GET /api/v1/csrf
+    public function csrf(): void
+    {
+        $this->verifierConnexion();
+
+        Reponse::succes('Jeton CSRF récupéré.', [
+            'csrf_token' => Auth::csrfToken()
+        ]);
+    }
+
     // Lire les données JSON reçues
     private function lireJson(): array
     {
@@ -161,6 +185,7 @@ $id = filter_var(
     // POST /api/v1/commandes
     public function store(): void
     {
+        $this->verifierCsrfApi();
         $this->verifierGestionnaire();
 
         $data = $this->lireJson();
@@ -191,6 +216,7 @@ $id = filter_var(
     // PUT /api/v1/commandes/{id}
  public function update(): void
 {
+        $this->verifierCsrfApi();
     $this->verifierGestionnaire();
 
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
@@ -246,6 +272,7 @@ $id = filter_var(
     // DELETE /api/v1/commandes/{id}
     public function destroy(): void
 {
+        $this->verifierCsrfApi();
     $this->verifierGestionnaire();
 
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
