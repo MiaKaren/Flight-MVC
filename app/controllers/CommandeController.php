@@ -71,7 +71,22 @@ class CommandeController
             );
         }
     }
+    // Vérifier les paramètres autorisés dans l'URL
+    private function verifierParametres(array $autorises): void
+    {
+        $inconnus = array_diff(
+            array_keys($_GET),
+            $autorises
+        );
 
+        if (!empty($inconnus)) {
+            Reponse::erreur(
+                'Paramètre(s) URL non autorisé(s).',
+                400,
+                array_values($inconnus)
+            );
+        }
+    }
     // Lire les données JSON reçues
     private function lireJson(): array
     {
@@ -100,81 +115,83 @@ class CommandeController
     }
 
     public function index(): void
-{
-    $this->verifierGestionnaire();
+    {
+        $this->verifierGestionnaire();
+        $this->verifierParametres(['statut', 'limite', 'decalage']);
 
-    $statutsAutorises = [
-        'draft',
-        'validated',
-        'delivered',
-        'cancelled'
-    ];
+        $statutsAutorises = [
+            'draft',
+            'validated',
+            'delivered',
+            'cancelled'
+        ];
 
-    $statut = null;
+        $statut = null;
 
-    if (array_key_exists('statut', $_GET)) {
-        if (!is_string($_GET['statut']) || $_GET['statut'] === '') {
-            Reponse::validation('Le filtre statut est invalide.');
+        if (array_key_exists('statut', $_GET)) {
+            if (!is_string($_GET['statut']) || $_GET['statut'] === '') {
+                Reponse::validation('Le filtre statut est invalide.');
+            }
+
+            $statut = $_GET['statut'];
+
+            if (!in_array($statut, $statutsAutorises, true)) {
+                Reponse::validation('Statut invalide.');
+            }
         }
 
-        $statut = $_GET['statut'];
+        $limite = null;
+        $decalage = 0;
 
-        if (!in_array($statut, $statutsAutorises, true)) {
-            Reponse::validation('Statut invalide.');
+        if (array_key_exists('limite', $_GET)) {
+            $limite = filter_var($_GET['limite'], FILTER_VALIDATE_INT);
+
+            if ($limite === false || $limite < 1 || $limite > 100) {
+                Reponse::validation('La limite doit être comprise entre 1 et 100.');
+            }
         }
-    }
 
-    $limite = null;
-    $decalage = 0;
+        if (array_key_exists('decalage', $_GET)) {
+            $decalage = filter_var($_GET['decalage'], FILTER_VALIDATE_INT);
 
-    if (array_key_exists('limite', $_GET)) {
-        $limite = filter_var($_GET['limite'], FILTER_VALIDATE_INT);
-
-        if ($limite === false || $limite < 1 || $limite > 100) {
-            Reponse::validation('La limite doit être comprise entre 1 et 100.');
+            if ($decalage === false || $decalage < 0) {
+                Reponse::validation('Le décalage doit être un entier positif ou nul.');
+            }
         }
-    }
 
-    if (array_key_exists('decalage', $_GET)) {
-        $decalage = filter_var($_GET['decalage'], FILTER_VALIDATE_INT);
+        $commandes = $this->commande->getAll();
 
-        if ($decalage === false || $decalage < 0) {
-            Reponse::validation('Le décalage doit être un entier positif ou nul.');
+        if ($statut !== null) {
+            $commandes = array_filter($commandes, function ($commande) use ($statut) {
+                return $commande['status'] === $statut;
+            });
         }
+
+        $total = count($commandes);
+        $commandes = array_values($commandes);
+        $commandes = array_slice($commandes, $decalage, $limite);
+
+        Reponse::succes('Liste des commandes récupérée.', [
+            'total' => $total,
+            'limite' => $limite,
+            'decalage' => $decalage,
+            'commandes' => array_map(
+                [CommandePresenter::class, 'presenter'],
+                $commandes
+            )
+        ]);
     }
-
-    $commandes = $this->commande->getAll();
-
-    if ($statut !== null) {
-        $commandes = array_filter($commandes, function ($commande) use ($statut) {
-            return $commande['status'] === $statut;
-        });
-    }
-
-    $total = count($commandes);
-    $commandes = array_values($commandes);
-    $commandes = array_slice($commandes, $decalage, $limite);
-
-    Reponse::succes('Liste des commandes récupérée.', [
-        'total' => $total,
-        'limite' => $limite,
-        'decalage' => $decalage,
-        'commandes' => array_map(
-            [CommandePresenter::class, 'presenter'],
-            $commandes
-        )
-    ]);
-}
 
     // GET /api/v1/commandes/{id}
     public function show(): void
     {
         $this->verifierConnexion();
+        $this->verifierParametres(['id']);
 
-$id = filter_var(
-    $_GET['id'] ?? null,
-    FILTER_VALIDATE_INT
-);
+        $id = filter_var(
+            $_GET['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
         if (!$id || $id <= 0) {
             Reponse::erreur('Identifiant invalide.', 400);
         }
@@ -237,90 +254,92 @@ $id = filter_var(
     }
 
     // PUT /api/v1/commandes/{id}
- public function update(): void
-{
+    public function update(): void
+    {
         $this->verifierGestionnaire();
-    $this->verifierCsrfApi();
+        $this->verifierCsrfApi();
+        $this->verifierParametres(['id']);
 
-    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
-    if (!$id || $id <= 0) {
-        Reponse::erreur('Identifiant invalide.', 400);
-    }
+        if (!$id || $id <= 0) {
+            Reponse::erreur('Identifiant invalide.', 400);
+        }
 
-    $commande = $this->commande->trouver($id);
+        $commande = $this->commande->trouver($id);
 
-    if (!$commande) {
-        Reponse::introuvable('Commande introuvable.');
-    }
+        if (!$commande) {
+            Reponse::introuvable('Commande introuvable.');
+        }
 
-    $data = $this->lireJson();
+        $data = $this->lireJson();
 
-    if (
-        !isset($data['statut']) ||
-        !is_string($data['statut']) ||
-        trim($data['statut']) === ''
-    ) {
-        Reponse::validation('Le nouveau statut est obligatoire.');
-    }
+        if (
+            !isset($data['statut']) ||
+            !is_string($data['statut']) ||
+            trim($data['statut']) === ''
+        ) {
+            Reponse::validation('Le nouveau statut est obligatoire.');
+        }
 
-    $data['statut'] = trim($data['statut']);
+        $data['statut'] = trim($data['statut']);
 
-    $statutsAutorises = [
-        'draft',
-        'validated',
-        'delivered',
-        'cancelled'
-    ];
+        $statutsAutorises = [
+            'draft',
+            'validated',
+            'delivered',
+            'cancelled'
+        ];
 
-    if (!in_array($data['statut'], $statutsAutorises, true)) {
-        Reponse::erreur('Statut invalide.', 422);
-    }
+        if (!in_array($data['statut'], $statutsAutorises, true)) {
+            Reponse::erreur('Statut invalide.', 422);
+        }
 
-    $modifie = $this->commande->updateStatus(
-        $id,
-        $data['statut'],
-        $_SESSION['user_id']
-    );
-
-    if (!$modifie) {
-        Reponse::erreur(
-            'Modification impossible : transition de statut non autorisée.',
-            422
+        $modifie = $this->commande->updateStatus(
+            $id,
+            $data['statut'],
+            $_SESSION['user_id']
         );
-    }
 
-    Reponse::succes('Statut de la commande modifié.');
-}
+        if (!$modifie) {
+            Reponse::erreur(
+                'Modification impossible : transition de statut non autorisée.',
+                422
+            );
+        }
+
+        Reponse::succes('Statut de la commande modifié.');
+    }
     // DELETE /api/v1/commandes/{id}
     public function destroy(): void
-{
+    {
         $this->verifierGestionnaire();
-    $this->verifierCsrfApi();
+        $this->verifierCsrfApi();
+        $this->verifierParametres(['id']);
 
-    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
-    if (!$id || $id <= 0) {
-        Reponse::erreur('Identifiant invalide.', 400);
+        if (!$id || $id <= 0) {
+            Reponse::erreur('Identifiant invalide.', 400);
+        }
+
+        $commande = $this->commande->trouver($id);
+
+        if (!$commande) {
+            Reponse::introuvable('Commande introuvable.');
+        }
+
+        if ($commande['status'] !== 'draft') {
+            Reponse::erreur(
+                'Seules les commandes en brouillon peuvent être supprimées.',
+                422
+            );
+        }
+
+        if (!$this->commande->supprimer($id)) {
+            Reponse::erreur('Suppression impossible.', 500);
+        }
+
+        Reponse::sansContenu();
     }
-
-    $commande = $this->commande->trouver($id);
-
-    if (!$commande) {
-        Reponse::introuvable('Commande introuvable.');
-    }
-
-    if ($commande['status'] !== 'draft') {
-        Reponse::erreur(
-            'Seules les commandes en brouillon peuvent être supprimées.',
-            422
-        );
-    }
-
-    if (!$this->commande->supprimer($id)) {
-        Reponse::erreur('Suppression impossible.', 500);
-    }
-
-    Reponse::sansContenu();
-}
 }
