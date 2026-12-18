@@ -45,16 +45,27 @@ if (strpos($route, '/api/') === 0) {
         );
     }
 
-    require_once __DIR__ . '/../app/controllers/CommandeController.php';
+    try {
+        require_once __DIR__ . '/../app/controllers/CommandeController.php';
 
-    $controller = new CommandeController();
-    $methodName = $routesApi[$method][$route]['method'];
+        $controller = new CommandeController();
+        $methodName = $routesApi[$method][$route]['method'];
 
-    if (!method_exists($controller, $methodName)) {
-        Reponse::erreur('Méthode API introuvable.', 500);
+        if (!method_exists($controller, $methodName)) {
+            Reponse::erreur('Méthode API introuvable.', 500);
+        }
+
+        $controller->$methodName();
+
+    } catch (Throwable $e) {
+        error_log('[API] ' . $e->getMessage());
+
+        Reponse::erreur(
+            'Une erreur interne est survenue sur le serveur.',
+            500
+        );
     }
 
-    $controller->$methodName();
     exit;
 }
 
